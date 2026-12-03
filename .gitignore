@@ -18,3 +18,8 @@ SO4.pdf
 # Prints de apoio antigos (não fazem parte do app)
 /delete-*.png
 /reveal-*.png
+
+# Sistema / editor
+.DS_Store
+Thumbs.db
+*.log
