@@ -89,8 +89,8 @@ o onboarding ficou centralizado e os perfis não têm rolagem desnecessária em
   navegador de cada máquina. Nada foi apagado nem migrado.
 - **O backup é manual.** Baixe o JSON em Ajustes → Dados e guarde em local
   seguro. A restauração substitui os dados atuais; a UI pede confirmação.
-- O cache do service worker é `nutriflow-v22`. Se o navegador ainda mostrar uma
-  versão antiga, recarregue uma ou duas vezes.
+- O cache do service worker é versionado no próprio `sw.js` (hoje `nutriflow-v26`).
+  Se o navegador ainda mostrar uma versão antiga, recarregue uma ou duas vezes.
 - Os arquivos `delete-*.png` e `reveal-delete-*.png` na raiz são **prints de
   apoio** de uma validação anterior, não fazem parte do app.
 - Não há repositório Git neste diretório. O zip é o pacote de transporte.

@@ -48,7 +48,7 @@ python -m http.server 4173   # http://localhost:4173/index.html
 index.html             — o app (casca + telas Vue)
 design-lab.html        — laboratório de design (explorações visuais)
 manifest.webmanifest   — PWA (instalação)
-sw.js                  — service worker (rede primeiro; cache nutriflow-v22)
+sw.js                  — service worker (rede primeiro; cache versionado no próprio arquivo)
 assets/fonts/          — Inter e Lora locais (offline)
 js/
   vendor/              — vue.global.prod.js + tailwindcss.js (locais = offline)
@@ -76,11 +76,12 @@ Ajustes → Dados → **Baixar backup**: JSON com perfis, refeições, água, pe
 
 ## Instalar como app (PWA)
 
+- **Online:** <https://srpivete.github.io/nutriflow/> — GitHub Pages; publica automaticamente a cada push em `main`
 - **Windows (Chrome/Edge):** ícone de instalação na barra de endereço ou botão em Ajustes
 - **Android (Chrome):** exige **HTTPS** (GitHub Pages, Netlify, Cloudflare Pages ou túnel `https`). Em `http://192.168.x.x` o Chrome só oferece "Adicionar à tela inicial"
 - **iOS (Safari):** Compartilhar → Adicionar à Tela de Início (usa `apple-touch-icon.png`)
 
-> Depois de publicar, feche e reabra o navegador para o service worker (`nutriflow-v22`) assumir. **Não limpe os dados do site** — isso apaga perfis, refeições e histórico do `localStorage`.
+> Depois de publicar, feche e reabra o navegador para o novo service worker assumir. **Não limpe os dados do site** — isso apaga perfis, refeições e histórico do `localStorage`.
 
 ## Branches
 

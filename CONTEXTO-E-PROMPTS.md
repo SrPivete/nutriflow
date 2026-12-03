@@ -220,8 +220,8 @@ Estado **só de sessão** (nunca persistido): `bootSplash` (sempre `true` ao car
     geravam a mesma classe como propriedades diferentes (`transform`
     vs `translate`) que se ACUMULAVAM, deslocando elementos 2×
     (ex.: indicador da sidebar "quebrado"). NÃO readicione CSS compilado
-    de Tailwind ao lado do Play CDN. Cache do SW: `nutriflow-v22`
-    (bump sempre que o conteúdo do app mudar).
+    de Tailwind ao lado do Play CDN. Cache do SW: versionado em `sw.js`
+    (hoje `nutriflow-v26`; bump sempre que o conteúdo do app mudar).
 18. **UI dependente de viewport vai em `Store.watchViewport()`** (`store.js`,
     chamada no fim de `js/app.js`): um único listener de `resize` que sincroniza
     estado global (hoje: `sidebarOpen = innerWidth >= 1280` — sidebar compacta
