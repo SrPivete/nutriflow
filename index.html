@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>NutriFlow — Nutrição leve, todo dia</title>
     <meta name="description" content="NutriFlow: registre refeições, planeje a semana, monte a lista de compras e acompanhe sua evolução." />
-    <meta name="theme-color" content="#0e7c5b" />
+    <meta name="theme-color" content="#0b100e" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self';">
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="icon" href="./icon-192.png" type="image/png" sizes="192x192" />
@@ -24,50 +24,54 @@
           extend: {
             colors: {
               /* Rampa "Papel & Tinta" â€” canais RGB preservam modificadores /opacity */
+              /* Rampa de acento Nocturne: latão no escuro, ouro velho no claro.
+                 Os canais vêm de variáveis CSS, então trocam com o tema. */
               emerald: {
-                50:  "rgb(228 240 234 / <alpha-value>)",
-                100: "rgb(214 232 223 / <alpha-value>)",
-                200: "rgb(168 204 187 / <alpha-value>)",
-                300: "rgb(111 184 160 / <alpha-value>)",
-                400: "rgb(59 164 133 / <alpha-value>)",
-                500: "rgb(14 124 91 / <alpha-value>)",
-                600: "rgb(9 92 70 / <alpha-value>)",
-                700: "rgb(7 77 58 / <alpha-value>)",
-                800: "rgb(6 61 46 / <alpha-value>)",
-                900: "rgb(5 48 31 / <alpha-value>)",
-                950: "rgb(3 33 24 / <alpha-value>)",
+                50:  "rgb(var(--nf-acc-50) / <alpha-value>)",
+                100: "rgb(var(--nf-acc-100) / <alpha-value>)",
+                200: "rgb(var(--nf-acc-200) / <alpha-value>)",
+                300: "rgb(var(--nf-acc-300) / <alpha-value>)",
+                400: "rgb(var(--nf-acc-400) / <alpha-value>)",
+                500: "rgb(var(--nf-acc-500) / <alpha-value>)",
+                600: "rgb(var(--nf-acc-600) / <alpha-value>)",
+                700: "rgb(var(--nf-acc-700) / <alpha-value>)",
+                800: "rgb(var(--nf-acc-800) / <alpha-value>)",
+                900: "rgb(var(--nf-acc-900) / <alpha-value>)",
+                950: "rgb(var(--nf-acc-950) / <alpha-value>)",
               },
               /* Cinzas quentes esverdeados: tinta no claro, superfÃ­cie no escuro */
+              /* Neutros de oliveira: papel no claro, sala escura no escuro */
               gray: {
-                50:  "rgb(241 239 233 / <alpha-value>)",
-                100: "rgb(236 234 227 / <alpha-value>)",
-                200: "rgb(227 224 216 / <alpha-value>)",
-                300: "rgb(212 207 195 / <alpha-value>)",
-                400: "rgb(138 154 144 / <alpha-value>)",
-                500: "rgb(122 138 129 / <alpha-value>)",
-                600: "rgb(92 110 100 / <alpha-value>)",
-                700: "rgb(67 85 76 / <alpha-value>)",
-                800: "rgb(42 59 50 / <alpha-value>)",
-                900: "rgb(28 43 36 / <alpha-value>)",
-                950: "rgb(13 21 18 / <alpha-value>)",
+                50:  "rgb(244 240 231 / <alpha-value>)",
+                100: "rgb(234 228 216 / <alpha-value>)",
+                200: "rgb(220 213 198 / <alpha-value>)",
+                300: "rgb(195 201 193 / <alpha-value>)",
+                400: "rgb(162 176 166 / <alpha-value>)",
+                500: "rgb(133 149 138 / <alpha-value>)",
+                600: "rgb(93 113 101 / <alpha-value>)",
+                700: "rgb(47 64 54 / <alpha-value>)",
+                800: "rgb(27 38 32 / <alpha-value>)",
+                900: "rgb(18 26 22 / <alpha-value>)",
+                950: "rgb(11 16 14 / <alpha-value>)",
               },
               /* Semânticas da paleta: azul-água, gema, pimenta */
+              /* Água Nocturne: azul-pedra, nunca neon */
               sky: {
-                50:  "rgb(227 238 241 / <alpha-value>)",
-                100: "rgb(211 230 234 / <alpha-value>)",
-                200: "rgb(169 208 216 / <alpha-value>)",
+                50:  "rgb(230 240 241 / <alpha-value>)",
+                100: "rgb(211 230 233 / <alpha-value>)",
+                200: "rgb(169 207 214 / <alpha-value>)",
                 300: "rgb(127 184 196 / <alpha-value>)",
-                400: "rgb(95 166 179 / <alpha-value>)",
+                400: "rgb(95 161 176 / <alpha-value>)",
                 500: "rgb(76 140 153 / <alpha-value>)",
-                600: "rgb(61 115 127 / <alpha-value>)",
-                700: "rgb(46 102 112 / <alpha-value>)",
-                800: "rgb(38 82 92 / <alpha-value>)",
-                900: "rgb(30 66 73 / <alpha-value>)",
-                950: "rgb(20 51 59 / <alpha-value>)",
+                600: "rgb(63 125 140 / <alpha-value>)",
+                700: "rgb(52 104 115 / <alpha-value>)",
+                800: "rgb(41 82 90 / <alpha-value>)",
+                900: "rgb(30 60 66 / <alpha-value>)",
+                950: "rgb(20 41 45 / <alpha-value>)",
               },
               amber: {
-                50:  "rgb(251 244 228 / <alpha-value>)",
-                100: "rgb(246 236 215 / <alpha-value>)",
+                50:  "rgb(250 244 230 / <alpha-value>)",
+                100: "rgb(246 236 214 / <alpha-value>)",
                 200: "rgb(237 220 174 / <alpha-value>)",
                 300: "rgb(231 200 120 / <alpha-value>)",
                 400: "rgb(223 180 90 / <alpha-value>)",
@@ -83,7 +87,7 @@
                 100: "rgb(246 220 223 / <alpha-value>)",
                 200: "rgb(239 192 197 / <alpha-value>)",
                 300: "rgb(231 163 170 / <alpha-value>)",
-                400: "rgb(222 134 143 / <alpha-value>)",
+                400: "rgb(224 140 150 / <alpha-value>)",
                 500: "rgb(178 84 96 / <alpha-value>)",
                 600: "rgb(151 68 80 / <alpha-value>)",
                 700: "rgb(124 55 65 / <alpha-value>)",
@@ -107,9 +111,23 @@
         font-display: swap;
       }
       @font-face {
+        font-family: "Fraunces";
+        src: url("./assets/fonts/fraunces-latin-wght-normal.woff2") format("woff2");
+        font-weight: 100 900;
+        font-style: normal;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "Fraunces";
+        src: url("./assets/fonts/fraunces-latin-wght-italic.woff2") format("woff2");
+        font-weight: 100 900;
+        font-style: italic;
+        font-display: swap;
+      }
+      @font-face {
         font-family: "Lora";
-        src: url("./assets/fonts/lora-latin-wght-normal.woff2") format("woff2");
-        font-weight: 400 700;
+        src: url("./assets/fonts/fraunces-latin-wght-normal.woff2") format("woff2");
+        font-weight: 100 900;
         font-style: normal;
         font-display: swap;
       }
@@ -313,7 +331,7 @@
 
       /* â”€â”€ TÃ­tulos editoriais (Lora â€” "Caderno de Receitas") â”€â”€ */
       main h2, main h3, .nf-page-title {
-        font-family: "Lora", Georgia, serif;
+        font-family: "Fraunces", Georgia, serif;
         letter-spacing: -0.01em;
       }
 
@@ -345,7 +363,7 @@
 
       /* ── Etapa 4: números herói em Lora (assinatura editorial) ── */
       .nf-num {
-        font-family: "Lora", Georgia, serif;
+        font-family: "Fraunces", Georgia, serif;
         font-weight: 600;
         letter-spacing: -0.01em;
         font-feature-settings: "tnum" 1, "lnum" 1;
@@ -2226,6 +2244,8 @@
         .nf-splash-scope *::after { animation-delay: 0s !important; }
       }
     </style>
+    <link rel="preload" href="./assets/fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="./assets/nocturne.css" />
   </head>
   <body>
     <div id="app"></div>

@@ -55,6 +55,17 @@
     },
   };
 
+  /* ── Limpeza de texto vindo do Store ──
+     Emojis de interface não combinam com a identidade Nocturne.
+     Conteúdo de comida (refeições, receitas) continua com emoji. */
+  const EMOJI_RE = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}\u{2B00}-\u{2BFF}]/gu;
+  function cleanCopy(text) {
+    return String(text == null ? "" : text)
+      .replace(EMOJI_RE, "")
+      .replace(/\s{2,}/g, " ")
+      .trim();
+  }
+
   /* ── Barra lateral (desktop) ───────────────────────────── */
   const SideBar = {
     name: "SideBar",
@@ -68,7 +79,7 @@
     template: `
 <nav class="nf-sidebar sticky top-0 hidden h-screen shrink-0 flex-col border-r border-gray-200 bg-white/80 p-3 shadow-sm backdrop-blur transition-all duration-300 md:flex dark:border-gray-800 dark:bg-gray-900/80" :class="open ? 'w-64' : 'w-[76px]'">
   <button @click="S.state.page = 'dashboard'" :title="open ? 'Ir para o Início' : 'NutriFlow — Ir para o Início'" class="mb-6 flex w-full cursor-pointer items-center gap-3 rounded-xl border-b border-gray-200 p-2 pb-4 text-left transition-colors hover:bg-gray-100/70 dark:border-gray-800 dark:hover:bg-gray-800/70" :class="!open && 'justify-center'">
-    <div data-nf-brand-target="sidebar" class="grid size-11 shrink-0 place-content-center rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-2xl shadow-lg shadow-emerald-500/40 transition-transform hover:animate-wiggle">🥗</div>
+    <div data-nf-brand-target="sidebar" class="nf-sidebar-mark grid size-11 shrink-0 place-content-center rounded-xl">N</div>
     <span v-if="open" class="min-w-0">
       <span class="block truncate text-sm font-bold text-gray-900 dark:text-gray-100">NutriFlow</span>
       <span class="block text-xs text-gray-500 dark:text-gray-400">Nutrição leve, todo dia</span>
@@ -108,19 +119,19 @@
     name: "TopBar",
     setup() { return { S: Store, NAV: NAV }; },
     data() {
-      return { searchOpen: false, searchTerm: "" };
+      return { searchOpen: false, searchTerm: "", menuOpen: false };
     },
     computed: {
       page() { return Store.state.page; },
-      title() {
-        const found = NAV.find(function (n) { return n.id === Store.state.page; });
-        return found ? found.label : "";
-      },
       user() { return Store.user(); },
+      firstName() {
+        const u = this.user;
+        return u && u.name ? String(u.name).trim().split(/\s+/)[0] : "você";
+      },
       settings() { return Store.state.settings; },
       bellOpen() { return Store.state.bellOpen; },
       perm() {
-        void Store.state.settings.notificationsEnabled; // dependência reativa: recalcula ao mudar ajustes
+        void Store.state.settings.notificationsEnabled;
         return Store.notifPermission();
       },
       next() {
@@ -141,7 +152,6 @@
       waterChip() {
         return this.user ? Store.waterToday() + "/" + this.user.waterGoal : null;
       },
-      /* Busca universal: telas + comidas (registro de um toque) */
       searchResults() {
         const term = this.searchTerm.trim().toLowerCase();
         if (!term) return { pages: [], foods: [] };
@@ -160,15 +170,26 @@
           .filter(Boolean);
       },
     },
-    methods: {
-      enableNotifs() {
-        Store.enableNotifications();
+    watch: {
+      page() {
+        this.menuOpen = false;
+        this.searchOpen = false;
+        Store.state.bellOpen = false;
       },
+    },
+    methods: {
+      go(id) {
+        this.menuOpen = false;
+        this.searchOpen = false;
+        Store.state.page = id;
+      },
+      enableNotifs() { Store.enableNotifications(); },
       goSettings() {
         Store.state.bellOpen = false;
         Store.state.page = "settings";
       },
       toggleSearch() {
+        this.menuOpen = false;
         this.searchOpen = !this.searchOpen;
         this.searchTerm = "";
         if (this.searchOpen) {
@@ -177,9 +198,7 @@
           });
         }
       },
-      closeSearch() {
-        this.searchOpen = false;
-      },
+      closeSearch() { this.searchOpen = false; },
       goToPage(id) {
         this.searchOpen = false;
         Store.state.page = id;
@@ -195,106 +214,124 @@
       },
     },
     template: `
-<header class="nf-topbar sticky top-0 z-30 flex items-center justify-between border-b border-gray-200 bg-white/80 px-4 py-3 backdrop-blur md:px-8 dark:border-gray-800 dark:bg-gray-950/80">
-  <div class="flex min-w-0 items-center gap-3">
-    <!-- No celular a barra inferior já mostra a seção ativa. O topo fica
-         com a marca, que também é o alvo do voo da splash. O título da
-         página continua no tablet/desktop, onde a sidebar está visível. -->
-    <button type="button" @click="S.state.page = 'dashboard'" data-nf-brand-target="topbar" class="grid size-10 shrink-0 cursor-pointer place-content-center rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-xl shadow-lg shadow-emerald-500/30 transition-transform hover:scale-105 active:scale-95 md:hidden" aria-label="Ir para o Início" title="NutriFlow — Início">🥗</button>
-    <h1 :key="title" class="nf-page-title hidden animate-fade-up text-lg font-bold text-gray-900 md:block md:text-xl dark:text-gray-100">{{ title }}</h1>
-    <div v-if="kcalChip !== null" class="hidden items-center gap-2 lg:flex">
-      <button @click="S.pulseCard('kcal')" title="Ver card de Calorias no Início" class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-gray-200 bg-gray-50 px-3 text-xs font-medium text-gray-600 transition-colors hover:border-emerald-400 hover:text-emerald-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:border-emerald-600 dark:hover:text-emerald-300">🔥 {{ kcalChip }} kcal restantes</button>
-      <button @click="S.pulseCard('water')" title="Ver card de Água no Início" class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-gray-200 bg-gray-50 px-3 text-xs font-medium text-gray-600 transition-colors hover:border-sky-400 hover:text-sky-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:border-sky-600 dark:hover:text-sky-300">💧 {{ waterChip }} copos</button>
-    </div>
-  </div>
-  <div class="flex items-center gap-2">
-    <!-- Busca universal: comida de um toque a partir de qualquer tela -->
-    <div class="relative">
-      <button @click="toggleSearch" aria-label="Buscar comidas e telas" title="Buscar comidas e telas" class="inline-flex h-10 w-10 cursor-pointer items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white text-gray-700 transition-all hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800">
-        <Icon name="search" :size="16"/>
-      </button>
-      <template v-if="searchOpen">
-        <div class="fixed inset-0 z-10 bg-gray-950/40" @click="closeSearch"></div>
-        <div class="fixed inset-x-3 top-16 z-20 animate-pop-in rounded-2xl border border-gray-200 bg-white p-3 shadow-xl sm:absolute sm:right-0 sm:inset-x-auto sm:top-full sm:mt-2 sm:w-[min(93vw,410px)] dark:border-gray-800 dark:bg-gray-900">
-          <div class="flex items-center gap-2 rounded-xl bg-gray-100 px-3 dark:bg-gray-800">
-            <span class="text-gray-400"><Icon name="search" :size="14"/></span>
-            <input ref="searchInput" v-model="searchTerm" @keydown.esc="closeSearch" @keydown.enter="enterSearch" type="text" placeholder="banana, ovo, receitas, ajustes…" autocomplete="off" spellcheck="false" class="h-10 w-full bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-400 dark:text-gray-100">
-            <button @click="closeSearch" class="cursor-pointer text-gray-400 transition-colors hover:text-gray-600 dark:hover:text-gray-200" aria-label="Fechar busca">
-              <Icon name="x" :size="16"/>
-            </button>
-          </div>
-          <div class="mt-2 max-h-72 overflow-y-auto">
-            <template v-if="!searchTerm.trim()">
-              <p class="px-1 pb-1 text-[10px] font-semibold uppercase tracking-wider text-gray-400">Sugeridos agora</p>
-              <button v-for="f in quickFoods" :key="f.id" @click="addFromSearch(f)" class="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2 py-2 text-left transition-colors hover:bg-gray-100 dark:hover:bg-gray-800">
-                <span class="text-lg">{{ f.emoji }}</span>
-                <span class="min-w-0 flex-1">
-                  <span class="block truncate text-sm font-medium text-gray-900 dark:text-gray-100">{{ f.name }}</span>
-                  <span class="block text-xs text-gray-400 dark:text-gray-500">{{ f.kcal }} kcal · {{ f.portion }}</span>
-                </span>
-                <span class="grid size-7 shrink-0 place-content-center rounded-lg bg-emerald-500 text-white shadow-sm transition-all hover:bg-emerald-600 active:scale-90"><Icon name="plus" :size="14"/></span>
-              </button>
-              <p class="px-1 pt-1 text-[10px] text-gray-400">Toque = registra · Enter = 1º resultado · Esc fecha</p>
-            </template>
-            <template v-else>
-              <template v-if="searchResults.pages.length">
-                <p class="px-1 pb-1 text-[10px] font-semibold uppercase tracking-wider text-gray-400">Telas</p>
-                <button v-for="p in searchResults.pages" :key="p.id" @click="goToPage(p.id)" class="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2 py-2 text-left transition-colors hover:bg-gray-100 dark:hover:bg-gray-800">
-                  <span class="grid size-8 shrink-0 place-content-center rounded-lg bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-300"><Icon :name="p.icon" :size="14"/></span>
-                  <span class="truncate text-sm font-medium text-gray-900 dark:text-gray-100">{{ p.label }}</span>
-                </button>
-              </template>
-              <template v-if="searchResults.foods.length">
-                <p class="px-1 pb-1 pt-1 text-[10px] font-semibold uppercase tracking-wider text-gray-400">Comidas — toque para registrar na refeição atual</p>
-                <button v-for="f in searchResults.foods" :key="f.id" @click="addFromSearch(f)" class="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2 py-2 text-left transition-colors hover:bg-gray-100 dark:hover:bg-gray-800">
-                  <span class="text-lg">{{ f.emoji }}</span>
-                  <span class="min-w-0 flex-1">
-                    <span class="block truncate text-sm font-medium text-gray-900 dark:text-gray-100">{{ f.name }}</span>
-                    <span class="block text-xs text-gray-400 dark:text-gray-500">{{ f.kcal }} kcal · {{ f.portion }}</span>
-                  </span>
-                  <span class="grid size-7 shrink-0 place-content-center rounded-lg bg-emerald-500 text-white shadow-sm transition-all hover:bg-emerald-600 active:scale-90"><Icon name="plus" :size="14"/></span>
-                </button>
-              </template>
-              <div v-if="!searchResults.pages.length && !searchResults.foods.length" class="px-2 py-6 text-center">
-                <p class="text-sm text-gray-500 dark:text-gray-400">Nada encontrado para “{{ searchTerm }}”</p>
-                <p class="mt-1 text-xs text-gray-400 dark:text-gray-500">tente “banana”, “ovo”, “receitas”…</p>
-              </div>
-            </template>
-          </div>
-        </div>
-      </template>
-    </div>
-
-    <div class="relative">
-      <button @click="S.state.bellOpen = !S.state.bellOpen" aria-label="Notificações" class="relative inline-flex h-10 w-10 cursor-pointer items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white text-gray-700 transition-all hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800">
-        <Icon name="bell" :size="16"/>
-        <span v-if="!settings.notificationsEnabled" class="absolute -right-0.5 -top-0.5 size-2.5 rounded-full bg-amber-400"></span>
-      </button>
-      <template v-if="bellOpen">
-        <div class="fixed inset-0 z-10" @click="S.state.bellOpen = false"></div>
-        <div class="absolute right-0 z-20 mt-2 w-72 animate-pop-in rounded-2xl border border-gray-200 bg-white p-4 shadow-lg dark:border-gray-800 dark:bg-gray-900">
-          <div class="mb-3 flex items-center justify-between">
-            <span class="text-sm font-semibold text-gray-900 dark:text-gray-100">Lembretes</span>
-            <button @click="S.state.bellOpen = false" class="cursor-pointer text-gray-400 hover:text-gray-600 dark:hover:text-gray-200" aria-label="Fechar">
-              <Icon name="x" :size="16"/>
-            </button>
-          </div>
-          <p class="mb-1 text-sm text-gray-600 dark:text-gray-400">Próximo lembrete: <span class="font-semibold text-emerald-600 dark:text-emerald-400">{{ next || "—" }}</span></p>
-          <p class="mb-3 text-xs text-gray-500 dark:text-gray-500">{{ settings.reminderTimes.join(" · ") }}</p>
-          <button v-if="perm !== 'granted' && perm !== 'unsupported'" @click="enableNotifs" class="mb-2 inline-flex h-8 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-500 px-3 text-xs font-medium text-white shadow-sm transition-all hover:bg-emerald-600">🔔 Ativar notificações</button>
-          <button @click="goSettings" class="inline-flex h-8 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-3 text-xs font-medium text-gray-700 transition-all hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800">Configurar</button>
-        </div>
-      </template>
-    </div>
-
-    <button @click="S.updateSettings({ theme: settings.theme === 'dark' ? 'light' : 'dark' })" aria-label="Alternar tema" class="inline-flex h-10 w-10 cursor-pointer items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white text-gray-700 transition-all hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800">
-      <Icon :name="settings.theme === 'dark' ? 'sun' : 'moon'" :size="16"/>
+<header class="nf-topbar">
+  <div class="nf-topbar-in">
+    <button type="button" @click="go('dashboard')" data-nf-brand-target="topbar" class="nf-brand" aria-label="Ir para o Início" title="NutriFlow — Início">
+      <span class="nf-brand-mark" aria-hidden="true">N</span>
+      <span class="text-left">
+        <span class="nf-brand-name">NutriFlow</span>
+        <span class="nf-brand-sub">nutrição, com calma</span>
+      </span>
     </button>
 
-    <button @click="S.state.page = 'settings'" aria-label="Perfil" class="grid size-10 cursor-pointer place-content-center rounded-xl border border-gray-200 bg-white text-lg transition-colors hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900 dark:hover:bg-gray-800">
-      {{ user ? user.emoji : "👤" }}
+    <nav class="nf-nav" aria-label="Navegação principal">
+      <button v-for="item in NAV" :key="item.id" type="button" @click="go(item.id)" class="nf-navlink" :class="{ on: page === item.id }" :aria-current="page === item.id ? 'page' : undefined">{{ item.label }}</button>
+    </nav>
+
+    <div class="nf-topbar-actions">
+      <button v-if="kcalChip !== null" @click="S.pulseCard('kcal')" class="nf-top-chip" title="Ver calorias no Início">
+        <Icon name="flame" :size="12"/> <span>{{ kcalChip }} kcal</span>
+      </button>
+      <button v-if="waterChip" @click="S.pulseCard('water')" class="nf-top-chip" title="Ver água no Início">
+        <Icon name="droplet" :size="12"/> <span>{{ waterChip }}</span>
+      </button>
+
+      <button type="button" @click="menuOpen = !menuOpen" class="nf-icon-btn nf-menu-toggle" :aria-expanded="String(menuOpen)" aria-label="Abrir menu">
+        <Icon :name="menuOpen ? 'x' : 'menu'" :size="17"/>
+      </button>
+
+      <div class="relative">
+        <button type="button" @click="toggleSearch" class="nf-icon-btn" aria-label="Buscar comidas e telas" title="Buscar">
+          <Icon name="search" :size="16"/>
+        </button>
+      </div>
+
+      <div class="relative">
+        <button type="button" @click="S.state.bellOpen = !S.state.bellOpen" class="nf-icon-btn" aria-label="Lembretes" title="Lembretes">
+          <Icon name="bell" :size="16"/>
+          <span v-if="!settings.notificationsEnabled" class="nf-dot"></span>
+        </button>
+        <template v-if="bellOpen">
+          <div class="fixed inset-0 z-10" @click="S.state.bellOpen = false"></div>
+          <div class="nf-bell-panel">
+            <div class="nf-between mb-3">
+              <span class="nf-label" style="color:var(--nf-gold)">Lembretes</span>
+              <button @click="S.state.bellOpen = false" class="nf-link" aria-label="Fechar"><Icon name="x" :size="14"/></button>
+            </div>
+            <p class="m-0 text-[12px] text-[var(--nf-soft)]">Próximo: <b class="font-medium text-[var(--nf-gold)]">{{ next || "—" }}</b></p>
+            <p class="mb-3 mt-1 text-[10px] text-[var(--nf-muted)]">{{ settings.reminderTimes.join(" · ") }}</p>
+            <button v-if="perm !== 'granted' && perm !== 'unsupported'" @click="enableNotifs" class="nf-btn nf-btn-primary nf-btn-sm w-full">Ativar notificações</button>
+            <button @click="goSettings" class="nf-btn nf-btn-ghost nf-btn-sm mt-2 w-full">Configurar</button>
+          </div>
+        </template>
+      </div>
+
+      <button type="button" @click="S.updateSettings({ theme: settings.theme === 'dark' ? 'light' : 'dark' })" class="nf-icon-btn" aria-label="Alternar tema" :title="settings.theme === 'dark' ? 'Modo claro' : 'Modo escuro'">
+        <Icon :name="settings.theme === 'dark' ? 'sun' : 'moon'" :size="16"/>
+      </button>
+
+      <button type="button" @click="go('settings')" class="nf-profile" aria-label="Abrir perfil e ajustes">
+        <span class="nf-profile-avatar">{{ user ? user.emoji : "·" }}</span>
+        <span class="nf-profile-name">{{ firstName }}</span>
+      </button>
+    </div>
+  </div>
+
+  <div v-if="menuOpen" class="nf-menu-panel" role="menu" aria-label="Todas as áreas">
+    <button v-for="item in NAV" :key="item.id" type="button" @click="go(item.id)" class="nf-menu-link" :class="{ on: page === item.id }" role="menuitem">
+      <Icon :name="item.icon" :size="15"/> {{ item.label }}
     </button>
   </div>
+
+  <template v-if="searchOpen">
+    <div class="nf-search-backdrop" @click="closeSearch"></div>
+    <div class="nf-search-panel">
+      <div class="nf-search-field">
+        <Icon name="search" :size="15"/>
+        <input ref="searchInput" v-model="searchTerm" @keydown.esc="closeSearch" @keydown.enter="enterSearch" type="text" placeholder="banana, ovo, receitas, ajustes…" autocomplete="off" spellcheck="false"/>
+        <button @click="closeSearch" class="nf-link" aria-label="Fechar busca"><Icon name="x" :size="14"/></button>
+      </div>
+      <div class="mt-2 max-h-80 overflow-y-auto">
+        <template v-if="!searchTerm.trim()">
+          <p class="nf-label mb-1 px-1">Sugeridos agora</p>
+          <button v-for="f in quickFoods" :key="f.id" @click="addFromSearch(f)" class="nf-search-item">
+            <span class="nf-food-emoji">{{ f.emoji }}</span>
+            <span class="min-w-0 flex-1">
+              <span class="nf-search-title truncate">{{ f.name }}</span>
+              <span class="nf-search-meta">{{ f.kcal }} kcal · {{ f.portion }}</span>
+            </span>
+            <span class="nf-mini-add"><Icon name="plus" :size="13"/></span>
+          </button>
+          <p class="mt-2 px-1 text-[10px] text-[var(--nf-muted)]">Toque para registrar · Enter = 1º resultado · Esc fecha</p>
+        </template>
+        <template v-else>
+          <template v-if="searchResults.pages.length">
+            <p class="nf-label mb-1 px-1">Telas</p>
+            <button v-for="p in searchResults.pages" :key="p.id" @click="goToPage(p.id)" class="nf-search-item">
+              <span class="nf-search-icon"><Icon :name="p.icon" :size="14"/></span>
+              <span class="nf-search-title">{{ p.label }}</span>
+              <span class="ml-auto text-[var(--nf-muted)]"><Icon name="arrow-right" :size="13"/></span>
+            </button>
+          </template>
+          <template v-if="searchResults.foods.length">
+            <p class="nf-label mb-1 mt-2 px-1">Comidas — toque para registrar</p>
+            <button v-for="f in searchResults.foods" :key="f.id" @click="addFromSearch(f)" class="nf-search-item">
+              <span class="nf-food-emoji">{{ f.emoji }}</span>
+              <span class="min-w-0 flex-1">
+                <span class="nf-search-title truncate">{{ f.name }}</span>
+                <span class="nf-search-meta">{{ f.kcal }} kcal · {{ f.portion }}</span>
+              </span>
+              <span class="nf-mini-add"><Icon name="plus" :size="13"/></span>
+            </button>
+          </template>
+          <div v-if="!searchResults.pages.length && !searchResults.foods.length" class="px-2 py-6 text-center">
+            <p class="text-[12px] text-[var(--nf-soft)]">Nada encontrado para “{{ searchTerm }}”</p>
+            <p class="mt-1 text-[10px] text-[var(--nf-muted)]">tente “banana”, “ovo”, “receitas”…</p>
+          </div>
+        </template>
+      </div>
+    </div>
+  </template>
 </header>`,
   };
 
@@ -302,30 +339,69 @@
   const MobileNav = {
     name: "MobileNav",
     setup() { return { S: Store, NAV: NAV }; },
+    data() { return { moreOpen: false }; },
     computed: {
       page() { return Store.state.page; },
-      items() { return NAV.filter(function (n) { return n.id !== "settings"; }); },
+      primary() {
+        return NAV.filter(function (n) {
+          return n.id === "dashboard" || n.id === "meals" || n.id === "assistant" || n.id === "shopping";
+        });
+      },
+      sheetItems() {
+        return NAV.filter(function (n) {
+          return n.id === "recipes" || n.id === "planner" || n.id === "stats" || n.id === "settings";
+        });
+      },
+      moreActive() {
+        return this.sheetItems.some((n) => n.id === this.page);
+      },
+    },
+    watch: {
+      page() { this.moreOpen = false; },
+    },
+    methods: {
+      go(id) {
+        this.moreOpen = false;
+        Store.state.page = id;
+      },
     },
     template: `
-<nav class="nf-mobile-nav fixed bottom-0 left-0 right-0 z-30 flex border-t border-gray-200 bg-white/95 px-1 backdrop-blur md:hidden dark:border-gray-800 dark:bg-gray-950/95">
-  <button v-for="item in items" :key="item.id" @click="S.state.page = item.id" :aria-label="item.label" :aria-current="page === item.id ? 'page' : undefined" class="relative flex flex-1 cursor-pointer flex-col items-center gap-0.5 py-2.5 text-[9px] font-medium" :class="item.id === 'assistant' ? 'nf-ia-tab' : (page === item.id ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-500 dark:text-gray-400')">
-    <span v-if="page === item.id && item.id !== 'assistant'" class="absolute -top-px left-1/2 h-0.5 w-8 -translate-x-1/2 rounded-full bg-gradient-to-r from-emerald-400 to-emerald-600"></span>
+<nav class="nf-mobile-nav" aria-label="Navegação principal no celular">
+  <button v-for="item in primary" :key="item.id" type="button" @click="go(item.id)" class="nf-mobile-tab" :class="[item.id === 'assistant' ? 'nf-mobile-tab--ia' : '', page === item.id ? 'on' : '']" :aria-current="page === item.id ? 'page' : undefined">
     <template v-if="item.id === 'assistant'">
-      <span class="nf-ia-chip" :class="page === item.id ? 'nf-ia-chip-on' : ''">
-        <Icon :name="item.icon" :size="21"/>
-        <span class="nf-ia-label">{{ item.short }}</span>
-      </span>
+      <span class="nf-mobile-ia"><Icon :name="item.icon" :size="19"/></span>
+      <span>IA</span>
     </template>
     <template v-else>
-      <span class="transition-transform duration-200" :class="page === item.id ? '-translate-y-0.5 scale-110' : ''">
-        <Icon :name="item.icon" :size="20"/>
-      </span>
-      {{ item.short }}
+      <Icon :name="item.icon" :size="19"/>
+      <span>{{ item.short }}</span>
     </template>
   </button>
-</nav>`,
+  <button type="button" @click="moreOpen = true" class="nf-mobile-tab" :class="{ on: moreActive }" aria-label="Mais áreas">
+    <Icon name="more-horizontal" :size="19"/>
+    <span>Mais</span>
+  </button>
+</nav>
+<template v-if="moreOpen">
+  <div class="nf-sheet-backdrop" @click="moreOpen = false"></div>
+  <div class="nf-sheet" role="dialog" aria-modal="true" aria-label="Mais áreas do NutriFlow">
+    <div class="nf-sheet-grip"></div>
+    <div class="nf-between mb-1 px-1">
+      <h2 class="nf-sheet-title">Mais do NutriFlow</h2>
+      <button type="button" @click="moreOpen = false" class="nf-icon-btn" aria-label="Fechar"><Icon name="x" :size="15"/></button>
+    </div>
+    <div class="nf-sheet-grid">
+      <button v-for="item in sheetItems" :key="item.id" type="button" @click="go(item.id)" class="nf-sheet-link" :class="{ on: page === item.id }">
+        <Icon :name="item.icon" :size="18"/>
+        <span class="min-w-0">
+          <b>{{ item.label }}</b>
+          <small>{{ item.id === 'recipes' ? 'Ideias para cozinhar' : item.id === 'planner' ? 'Sua semana organizada' : item.id === 'stats' ? 'Peso, macros e conquistas' : 'Perfil, tema e dados' }}</small>
+        </span>
+      </button>
+    </div>
+  </div>
+</template>`,
   };
-
   /* ── Splash de abertura ──────────────────────────────────
      Abre sempre, inclusive no primeiro acesso (antes do onboarding).
      Primeiro acesso: convite + tour rápido pelos recursos.
@@ -348,10 +424,10 @@
         tourStarted: false,
         ripples: [],
         features: [
-          { id: "meals", emoji: "🍽️", label: "Refeições", short: "Monte seu prato", text: "Monte o prato e escolha a refeição" },
-          { id: "water", emoji: "💧", label: "Hidratação", short: "Meta de água", text: "Bata sua meta de água do dia" },
-          { id: "recipes", emoji: "👩‍🍳", label: "Receitas", short: "Ideias da semana", text: "Receitas com o que já tem em casa" },
-          { id: "stats", emoji: "📊", label: "Evolução", short: "Sua evolução", text: "Macros, peso, ofensiva e conquistas" },
+          { id: "meals", icon: "utensils-crossed", label: "Refeições", short: "Monte seu prato", text: "Monte o prato e escolha a refeição" },
+          { id: "water", icon: "droplet", label: "Hidratação", short: "Meta de água", text: "Bata sua meta de água do dia" },
+          { id: "recipes", icon: "chef-hat", label: "Receitas", short: "Ideias da semana", text: "Receitas com o que já tem em casa" },
+          { id: "stats", icon: "bar-chart-3", label: "Evolução", short: "Sua evolução", text: "Macros, peso, ofensiva e conquistas" },
         ],
         foods: [
           { emoji: "🍎", top: "12%", left: "5%", size: "2.2rem", opacity: ".20", delay: "-1.4s", dur: "8s" },
@@ -732,10 +808,10 @@
         <span class="nf-sp-ring nf-sp-ring-b"></span>
         <span class="nf-sp-orbit"></span>
         <div class="nf-sp-core-pop">
-          <div ref="core" class="nf-sp-core">🥗</div>
+          <div ref="core" class="nf-sp-core nf-sp-core--mark">N</div>
         </div>
-        <span class="nf-sp-chip nf-sp-chip-a">🎯 <span>metas no ritmo</span></span>
-        <span class="nf-sp-chip nf-sp-chip-b">🔥 <span>ofensiva</span></span>
+        <span class="nf-sp-chip nf-sp-chip-a"><Icon name="target" :size="11"/> <span>metas no ritmo</span></span>
+        <span class="nf-sp-chip nf-sp-chip-b"><Icon name="flame" :size="11"/> <span>ofensiva</span></span>
       </div>
     </div>
 
@@ -749,7 +825,7 @@
       <div v-for="(f, i) in features" :key="f.id" class="nf-sp-feature-wrap min-w-0" :style="{ animationDelay: (1.04 + i * 0.06) + 's' }" @animationend="onCardEntered">
         <button type="button" @click.stop="pickFeature(i)" :aria-pressed="tourStarted && featureIdx === i" class="nf-sp-feature h-full w-full cursor-pointer rounded-xl px-3 py-2.5 text-left sm:rounded-2xl sm:px-3.5 sm:py-3" :class="{ 'is-active': tourStarted && featureIdx === i }">
           <span class="flex items-center gap-2.5">
-            <span class="nf-sp-feature-icon grid size-8 shrink-0 place-content-center rounded-lg text-base sm:size-9 sm:rounded-xl sm:text-lg" :class="{ 'animate-wiggle': tourStarted && featureIdx === i }">{{ f.emoji }}</span>
+            <span class="nf-sp-feature-icon grid size-8 shrink-0 place-content-center rounded-lg sm:size-9 sm:rounded-xl" :class="{ 'animate-wiggle': tourStarted && featureIdx === i }"><Icon :name="f.icon" :size="15"/></span>
             <span class="min-w-0">
               <span class="block truncate text-[11px] font-extrabold tracking-tight sm:text-xs">{{ f.label }}</span>
               <span class="nf-sp-feature-desc mt-0.5 hidden truncate text-[10px] font-medium sm:block">{{ f.short }}</span>
@@ -761,7 +837,7 @@
     </div>
 
     <div class="nf-sp-spotlight nf-sp-rise mt-3 flex min-h-9 max-w-full items-center justify-center gap-2 rounded-full px-4 py-1.5 backdrop-blur sm:mt-4 sm:min-h-10 sm:py-2" style="animation-delay:1.3s">
-      <span :key="'feat-' + featureIdx" class="animate-pop-in text-sm sm:text-base">{{ currentFeature.emoji }}</span>
+      <span :key="'feat-' + featureIdx" class="nf-sp-spotlight-icon animate-pop-in"><Icon :name="currentFeature.icon" :size="14"/></span>
       <span class="truncate text-[11px] font-semibold sm:text-[13px]">{{ currentFeature.text }}</span>
     </div>
 
@@ -796,7 +872,7 @@
   <div class="nf-sp-exit-veil" aria-hidden="true"></div>
 
   <!-- o ícone que decola para o alvo real (sidebar ou logo do cadastro) -->
-  <div v-if="fly" class="nf-sp-fly" :style="{ left: fly.x + 'px', top: fly.y + 'px', width: fly.w + 'px', height: fly.h + 'px', fontSize: fly.font, '--nf-fly-x': fly.dx + 'px', '--nf-fly-y': fly.dy + 'px', '--nf-fly-s': fly.scale, '--nf-fly-a': fly.midA, '--nf-fly-b': fly.midB }" aria-hidden="true">🥗</div>
+  <div v-if="fly" class="nf-sp-fly nf-sp-fly--mark" :style="{ left: fly.x + 'px', top: fly.y + 'px', width: fly.w + 'px', height: fly.h + 'px', fontSize: fly.font, '--nf-fly-x': fly.dx + 'px', '--nf-fly-y': fly.dy + 'px', '--nf-fly-s': fly.scale, '--nf-fly-a': fly.midA, '--nf-fly-b': fly.midB }" aria-hidden="true">N</div>
 
   <!-- ondas do toque -->
   <span v-for="r in ripples" :key="r.id" class="nf-sp-ripple" :style="{ left: r.x + 'px', top: r.y + 'px' }" aria-hidden="true"></span>
@@ -807,11 +883,15 @@
   const ToastHost = {
     name: "ToastHost",
     setup() { return { S: Store }; },
+    computed: {
+      toastText() { return cleanCopy(Store.state.toast); },
+    },
     template: `
-<div v-if="S.state.toast" class="fixed bottom-20 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 md:bottom-8" role="status" aria-live="polite">
-  <div class="animate-toast-in flex items-center gap-3 rounded-2xl bg-gray-900 px-5 py-3 text-sm font-medium text-white shadow-xl dark:bg-white dark:text-gray-900">
-    <span class="min-w-0 flex-1">✨ {{ S.state.toast }}</span>
-    <button v-if="S.state.toastAction" type="button" @click="S.runToastAction()" class="shrink-0 cursor-pointer rounded-lg bg-white/15 px-2.5 py-1 text-xs font-bold text-white transition-colors hover:bg-white/25 dark:bg-gray-900/10 dark:text-gray-900 dark:hover:bg-gray-900/20">{{ S.state.toastAction.label || 'Desfazer' }}</button>
+<div v-if="S.state.toast" class="nf-toast-host" role="status" aria-live="polite">
+  <div class="nf-toast">
+    <span class="nf-toast-icon"><Icon name="sparkles" :size="14"/></span>
+    <span class="nf-toast-text">{{ toastText }}</span>
+    <button v-if="S.state.toastAction" type="button" @click="S.runToastAction()" class="nf-toast-action">{{ S.state.toastAction.label || 'Desfazer' }}</button>
   </div>
 </div>`,
   };
@@ -836,7 +916,7 @@
     name: "CelebrationLayer",
     setup() { return { S: Store }; },
     data() {
-      const colors = ["#34d399", "#2dd4bf", "#fbbf24", "#fb7185", "#38bdf8", "#a3e635"];
+      const colors = ["#C9A96A", "#8FB8A4", "#F2EEE6", "#A85B63", "#7C8A80", "#D8C08C"];
       const bits = [];
       for (let i = 0; i < 20; i++) {
         const size = 6 + Math.random() * 6;
@@ -857,13 +937,13 @@
     },
     computed: {
       show() { return !!Store.state.celebration; },
-      msg() { return Store.state.celebration ? Store.state.celebration.msg : ""; },
+      msg() { return cleanCopy(Store.state.celebration ? Store.state.celebration.msg : ""); },
     },
     template: `
 <div v-if="show" class="pointer-events-none fixed inset-0 z-50" aria-hidden="true">
   <div v-for="b in bits" :key="b.key" class="nf-confetti" :style="{ left: b.x + '%', top: '-8vh', width: b.w + 'px', height: b.h + 'px', background: b.c, borderRadius: b.rr, '--cx': b.cx + 'vw', '--cr': b.rot, '--cd': b.dur, animationDelay: b.delay + 'ms' }"></div>
-  <div v-if="msg" class="absolute inset-x-0 top-16 flex justify-center px-6">
-    <div class="animate-pop-in rounded-2xl bg-white/95 px-5 py-3 text-center text-sm font-bold text-gray-900 shadow-xl backdrop-blur dark:bg-gray-900/95 dark:text-gray-100">{{ msg }}</div>
+  <div v-if="msg" class="nf-celebrate-msg">
+    <div class="nf-celebrate-card"><Icon name="sparkles" :size="15"/> {{ msg }}</div>
   </div>
 </div>`,
   };
@@ -981,59 +1061,52 @@
     },
     template: `
 <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
-  <div class="animate-float absolute -left-24 -top-24 size-96 rounded-full bg-emerald-400/15 blur-3xl"></div>
-  <div class="animate-float-2 absolute -right-32 top-1/3 size-[28rem] rounded-full bg-teal-400/10 blur-3xl"></div>
-  <div class="animate-float absolute -bottom-32 left-1/4 size-80 rounded-full bg-lime-300/10 blur-3xl"></div>
+  <div class="animate-float absolute -left-24 -top-24 size-96 rounded-full bg-[#C9A96A]/10 blur-3xl"></div>
+  <div class="animate-float-2 absolute -right-32 top-1/3 size-[28rem] rounded-full bg-[#8FB8A4]/10 blur-3xl"></div>
+  <div class="animate-float absolute -bottom-32 left-1/4 size-80 rounded-full bg-[#C9A96A]/5 blur-3xl"></div>
 </div>
 <transition name="nf-splash-exit">
   <splash-screen v-if="S.state.bootSplash"></splash-screen>
 </transition>
-<div v-if="storageError" class="fixed inset-x-3 bottom-20 z-40 mx-auto max-w-2xl rounded-2xl border border-red-200 bg-red-50/95 p-4 text-sm text-red-800 shadow-xl backdrop-blur dark:border-red-900/60 dark:bg-red-950/90 dark:text-red-200 md:bottom-6" role="alert">
-  <div class="flex items-start gap-3">
-    <span class="text-lg" aria-hidden="true">⚠️</span>
-    <div class="min-w-0 flex-1">
-      <p class="font-semibold">Seus dados não estão sendo salvos</p>
-      <p class="mt-0.5 text-xs leading-relaxed">{{ storageError }}</p>
-      <div class="mt-2 flex flex-wrap gap-2">
-        <button type="button" @click="S.exportBackup()" class="h-8 cursor-pointer rounded-lg bg-white px-3 text-xs font-semibold text-red-700 shadow-sm transition-colors hover:bg-red-100 dark:bg-red-900/60 dark:text-red-100 dark:hover:bg-red-900">Baixar backup</button>
-        <button type="button" @click="S.retrySaveAll()" class="h-8 cursor-pointer rounded-lg border border-red-300 px-3 text-xs font-semibold text-red-700 transition-colors hover:bg-red-100 dark:border-red-800 dark:text-red-200 dark:hover:bg-red-900/50">Tentar novamente</button>
-      </div>
+<div v-if="storageError" class="nf-storage nf-storage--error" role="alert">
+  <span class="nf-storage-icon"><Icon name="info" :size="17"/></span>
+  <div class="nf-storage-body">
+    <b>Seus dados não estão sendo salvos</b>
+    <p>{{ storageError }}</p>
+    <div class="nf-storage-actions">
+      <button type="button" @click="S.exportBackup()" class="nf-btn nf-btn-primary nf-btn-sm">Baixar backup</button>
+      <button type="button" @click="S.retrySaveAll()" class="nf-btn nf-btn-ghost nf-btn-sm">Tentar novamente</button>
     </div>
   </div>
 </div>
-<div v-else-if="storageWarning" class="fixed inset-x-3 bottom-20 z-40 mx-auto max-w-2xl rounded-2xl border border-amber-200 bg-amber-50/95 p-4 text-sm text-amber-900 shadow-xl backdrop-blur dark:border-amber-900/60 dark:bg-amber-950/90 dark:text-amber-200 md:bottom-6" role="alert">
-  <div class="flex items-start gap-3">
-    <span class="text-lg" aria-hidden="true">🛟</span>
-    <div class="min-w-0 flex-1">
-      <p class="font-semibold">Atenção com seus dados</p>
-      <p class="mt-0.5 text-xs leading-relaxed">{{ storageWarning }}</p>
-      <div class="mt-2 flex flex-wrap gap-2">
-        <button type="button" @click="S.exportBackup()" class="h-8 cursor-pointer rounded-lg bg-white px-3 text-xs font-semibold text-amber-800 shadow-sm transition-colors hover:bg-amber-100 dark:bg-amber-900/60 dark:text-amber-100 dark:hover:bg-amber-900">Baixar backup</button>
-        <button type="button" @click="S.dismissStorageWarning()" class="h-8 cursor-pointer rounded-lg border border-amber-300 px-3 text-xs font-semibold text-amber-800 transition-colors hover:bg-amber-100 dark:border-amber-800 dark:text-amber-200 dark:hover:bg-amber-900/50">Fechar</button>
-      </div>
+<div v-else-if="storageWarning" class="nf-storage" role="alert">
+  <span class="nf-storage-icon"><Icon name="info" :size="17"/></span>
+  <div class="nf-storage-body">
+    <b>Atenção com seus dados</b>
+    <p>{{ storageWarning }}</p>
+    <div class="nf-storage-actions">
+      <button type="button" @click="S.exportBackup()" class="nf-btn nf-btn-primary nf-btn-sm">Baixar backup</button>
+      <button type="button" @click="S.dismissStorageWarning()" class="nf-btn nf-btn-ghost nf-btn-sm">Fechar</button>
     </div>
   </div>
 </div>
-<div v-if="error" class="grid min-h-[50vh] place-items-center p-6 text-center">
-  <div>
-    <span class="text-5xl">😵‍💫</span>
-    <h2 class="mt-3 text-lg font-bold text-gray-900 dark:text-gray-100">Algo deu errado nesta tela</h2>
-    <p class="mt-1 mb-4 text-sm text-gray-500 dark:text-gray-400">Não se preocupe — seus dados continuam salvos.</p>
-    <button @click="retry" class="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 text-sm font-medium text-white shadow-sm transition-all hover:bg-emerald-600">Tentar de novo</button>
+<div v-if="error" class="nf-error">
+  <div class="nf-error-card">
+    <span class="nf-error-mark">N</span>
+    <h2>Algo deu errado nesta tela</h2>
+    <p>Não se preocupe — seus dados continuam salvos.</p>
+    <button type="button" @click="retry" class="nf-btn nf-btn-primary">Tentar de novo</button>
   </div>
 </div>
 <welcome-page v-else-if="showWelcome"></welcome-page>
 <onboarding-page v-else-if="!user"></onboarding-page>
-<div v-else class="flex min-h-screen text-gray-900 dark:text-gray-100" :class="{ 'nf-app-intro': introOn }">
-  <side-bar></side-bar>
-  <div class="flex min-w-0 flex-1 flex-col">
-    <top-bar></top-bar>
-    <main class="mx-auto w-full max-w-6xl flex-1 p-4 pb-24 md:p-8 md:pb-8">
-      <div :key="S.state.page" class="animate-fade-up">
-        <component :is="currentComponent"></component>
-      </div>
-    </main>
-  </div>
+<div v-else class="nf-app">
+  <top-bar></top-bar>
+  <main class="nf-main">
+    <div :key="S.state.page" class="nf-page">
+      <component :is="currentComponent"></component>
+    </div>
+  </main>
   <mobile-nav></mobile-nav>
 </div>
 <celebration-layer></celebration-layer>

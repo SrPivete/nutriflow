@@ -10,14 +10,14 @@ const MEAL_EMOJIS = { breakfast: "🌅", lunch: "☀️", snack: "🍏", dinner:
 
 /* ── Alimentos (valores por porção descrita) ───────────── */
 const CATEGORY_LABEL = {
-  frutas: "🍎 Frutas",
-  proteinas: "🍗 Proteínas",
-  carboidratos: "🍚 Carboidratos",
-  vegetais: "🥦 Vegetais",
-  laticinios: "🥛 Laticínios",
-  gorduras: "🌰 Gorduras boas",
-  bebidas: "☕ Bebidas & Lanches",
-  pratos: "🍱 Pratos prontos",
+  frutas: "Frutas",
+  proteinas: "Proteínas",
+  carboidratos: "Carboidratos",
+  vegetais: "Vegetais",
+  laticinios: "Laticínios",
+  gorduras: "Gorduras boas",
+  bebidas: "Bebidas & Lanches",
+  pratos: "Pratos prontos",
 };
 
 const FOODS = [

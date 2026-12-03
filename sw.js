@@ -1,13 +1,16 @@
-﻿/* ============================================================
+/* ============================================================
    NutriFlow — Service Worker (PWA: funciona offline, instala no PC/celular)
    Estratégia: REDE PRIMEIRO — edições feitas no Live Server aparecem
    imediatamente ao recarregar; o cache só entra quando você está offline.
    ============================================================ */
-const CACHE = "nutriflow-v26";
+const CACHE = "nutriflow-v29";
 const ASSETS = [
   "./",
   "./index.html",
   "./assets/fonts/inter-latin-wght-normal.woff2",
+  "./assets/fonts/fraunces-latin-wght-normal.woff2",
+  "./assets/fonts/fraunces-latin-wght-italic.woff2",
+  "./assets/nocturne.css",
   "./js/data.js",
   "./js/icons.js",
   "./js/store.js",

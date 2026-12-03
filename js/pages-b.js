@@ -47,47 +47,57 @@
         Store.plannerSet(date, meal, this.draft.trim());
         this.editingKey = null;
       },
+      mealIcon(mt) {
+        return mt === "breakfast" ? "sun" : mt === "lunch" ? "utensils-crossed" : mt === "dinner" ? "moon" : "leaf";
+      },
     },
-    template: `
-<div class="space-y-6">
-  <div>
-    <h2 class="text-xl font-bold">Planejamento da semana 📅</h2>
-    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Escolha sugestões saudáveis para cada refeição — ou escreva a sua.</p>
-  </div>
-
-  <div class="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
-    <div v-for="(d, idx) in days" :key="d.key" class="rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg animate-fade-up" :class="'d' + (idx + 1)">
-      <div class="mb-4 flex items-center justify-between border-b border-gray-100 pb-3 dark:border-gray-800">
-        <div class="flex items-baseline gap-2">
-          <span class="text-lg font-bold capitalize">{{ d.weekday }}</span>
-          <span class="text-sm text-gray-400">{{ d.dayNum }} {{ d.month }}</span>
-        </div>
-        <span v-if="d.badge" class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">{{ d.badge }}</span>
-      </div>
-
-      <div class="space-y-4">
-        <div v-for="mt in MT" :key="mt">
-          <div class="mb-1.5 flex items-center justify-between">
-            <span class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">{{ ME[mt] }} {{ ML[mt] }}</span>
-            <button v-if="editingKey === d.key + ':' + mt" @click="saveEdit(d.key, mt)" class="cursor-pointer text-emerald-600 hover:text-emerald-700 dark:text-emerald-400" aria-label="Salvar">
-              <Icon name="check" :size="16"/>
-            </button>
-            <button v-else @click="startEdit(d.key + ':' + mt, S.planFor(d.key, mt))" class="cursor-pointer text-gray-400 transition-colors hover:text-emerald-600" aria-label="Editar">
-              <Icon name="pencil" :size="14"/>
-            </button>
-          </div>
-
-          <input v-if="editingKey === d.key + ':' + mt" ref="editInput" v-model="draft" @keydown.enter="saveEdit(d.key, mt)" placeholder="Ex.: frango com salada" class="h-10 w-full rounded-xl border border-gray-200 bg-white px-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-100 dark:placeholder:text-gray-500"/>
-          <p v-else class="mb-1.5 truncate text-sm" :class="S.planFor(d.key, mt) ? 'font-medium text-gray-900 dark:text-gray-100' : 'text-gray-400'">{{ S.planFor(d.key, mt) || "— nada planejado —" }}</p>
-
-          <div class="flex flex-wrap gap-1.5">
-            <button v-for="s in SUG[mt]" :key="s" @click="S.plannerSet(d.key, mt, s)" class="cursor-pointer rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors" :class="S.planFor(d.key, mt) === s ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-gray-200 text-gray-600 hover:border-emerald-400 hover:bg-emerald-50 dark:border-gray-800 dark:text-gray-400 dark:hover:bg-emerald-900/20'">{{ s }}</button>
-          </div>
-        </div>
-      </div>
+    template: `<div class="nf-planner">
+  <header class="nf-page-head">
+    <div>
+      <div class="nf-eyebrow">A semana inteira</div>
+      <h1 class="nf-page-title">Planeje com <em>calma.</em></h1>
+      <p class="nf-page-sub">Escolha sugestões saudáveis para cada refeição — ou escreva a sua. Planejar antes evita decisões por impulso.</p>
     </div>
+    <div class="nf-page-head-actions">
+      <span class="nf-label">7 dias · {{ days.length }} planejamentos</span>
+    </div>
+  </header>
+
+  <div class="nf-week-grid nf-stagger">
+    <article v-for="(d, idx) in days" :key="d.key" class="nf-plan-day" :class="{ today: idx === 0 }">
+      <header class="nf-plan-day-head">
+        <div class="nf-plan-date">
+          <span class="nf-plan-weekday">{{ d.weekday }}</span>
+          <span class="nf-plan-num">{{ d.dayNum }}</span>
+          <span class="nf-plan-month">{{ d.month }}</span>
+        </div>
+        <span v-if="d.badge" class="nf-badge">{{ d.badge }}</span>
+      </header>
+
+      <div class="nf-plan-body">
+        <div v-for="mt in MT" :key="mt" class="nf-plan-meal">
+          <div class="nf-plan-meal-head">
+            <span class="nf-plan-meal-label"><Icon :name="mealIcon(mt)" :size="12"/> {{ ML[mt] }}</span>
+            <button v-if="editingKey === d.key + ':' + mt" type="button" @click="saveEdit(d.key, mt)" class="nf-plan-edit save" aria-label="Salvar planejamento">
+              <Icon name="check" :size="13"/>
+            </button>
+            <button v-else type="button" @click="startEdit(d.key + ':' + mt, S.planFor(d.key, mt))" class="nf-plan-edit" aria-label="Editar planejamento">
+              <Icon name="pencil" :size="12"/>
+            </button>
+          </div>
+
+          <input v-if="editingKey === d.key + ':' + mt" ref="editInput" v-model="draft" @keydown.enter="saveEdit(d.key, mt)" placeholder="Ex.: frango com salada" class="nf-input nf-plan-input"/>
+          <p v-else class="nf-plan-value" :class="{ empty: !S.planFor(d.key, mt) }">{{ S.planFor(d.key, mt) || "Nada planejado ainda" }}</p>
+
+          <div class="nf-suggest">
+            <button v-for="s in SUG[mt]" :key="s" type="button" @click="S.plannerSet(d.key, mt, s)" class="nf-chip" :class="{ on: S.planFor(d.key, mt) === s }" :title="s">{{ s }}</button>
+          </div>
+        </div>
+      </div>
+    </article>
   </div>
-</div>`,
+</div>
+`,
   };
 
   /* ══════════════════════ COMPRAS ══════════════════════ */
@@ -112,57 +122,81 @@
       },
       seed() { Store.shoppingSeed(STAPLES); },
     },
-    template: `
-<div class="space-y-6">
-  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    template: `<div class="nf-shopping">
+  <header class="nf-page-head">
     <div>
-      <h2 class="text-xl font-bold">Lista de compras 🛒</h2>
-      <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Tudo que você precisa para a semana saudável</p>
+      <div class="nf-eyebrow">Mercado da semana</div>
+      <h1 class="nf-page-title">Lista de <em>compras.</em></h1>
+      <p class="nf-page-sub">Tudo o que você precisa para uma semana saudável, em um só lugar. Marque o que já está no carrinho.</p>
     </div>
-    <button @click="seed" class="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800">
-      <Icon name="shopping-basket" :size="16"/> Preencher básicos
+    <div class="nf-page-head-actions">
+      <button type="button" @click="seed" class="nf-btn nf-btn-ghost">
+        <Icon name="shopping-basket" :size="15"/> Preencher básicos
+      </button>
+    </div>
+  </header>
+
+  <div class="nf-shop-add">
+    <div class="nf-search-field nf-search-field--page" style="height:42px;background:var(--nf-canvas)">
+      <Icon name="plus" :size="15"/>
+      <input v-model="text" @keydown.enter="submit" placeholder="Ex.: bananas, ovos, aveia…" aria-label="Adicionar item à lista"/>
+    </div>
+    <button type="button" @click="submit" :disabled="!text.trim()" class="nf-btn nf-btn-primary">
+      <Icon name="plus" :size="14"/> Adicionar
     </button>
   </div>
 
-  <div class="rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 flex gap-2 p-3">
-    <input v-model="text" @keydown.enter="submit" placeholder="Ex.: 🍌 Bananas, 🥚 Ovos…" class="h-10 w-full rounded-xl border border-gray-200 bg-white px-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-100 dark:placeholder:text-gray-500"/>
-    <button @click="submit" :disabled="!text.trim()" class="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 text-sm font-medium text-white shadow-sm transition-all hover:bg-emerald-600 disabled:pointer-events-none disabled:opacity-50">
-      <Icon name="plus" :size="16"/> Adicionar
-    </button>
-  </div>
-
-  <div class="rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 p-6">
-    <h3 class="mb-4 text-lg font-semibold text-gray-900 dark:text-gray-100">Para comprar <span class="text-sm font-normal text-gray-400">({{ pending.length }})</span></h3>
-    <p v-if="pending.length === 0" class="py-4 text-center text-sm text-gray-400">Lista vazia — adicione itens ou use "Preencher básicos" <span class="animate-float inline-block">✨</span></p>
-    <div v-else class="space-y-1.5">
-      <div v-for="s in pending" :key="s.id" class="group flex items-center gap-3 rounded-xl bg-gray-50 px-3 py-2.5 transition-all duration-200 hover:translate-x-1 hover:bg-gray-100 dark:bg-gray-800/60 dark:hover:bg-gray-800">
-        <button @click="S.shoppingToggle(s.id)" class="grid size-5 cursor-pointer place-content-center rounded-full border-2 border-gray-300 transition-all hover:scale-125 hover:border-emerald-500 hover:bg-emerald-100 dark:border-gray-600" aria-label="Marcar como comprado"></button>
-        <span class="flex-1 text-sm font-medium text-gray-900 dark:text-gray-100">{{ s.text }}</span>
-        <button @click="S.shoppingRemove(s.id)" class="cursor-pointer text-gray-400 opacity-0 transition-opacity hover:text-red-500 group-hover:opacity-100" aria-label="Remover">
-          <Icon name="trash-2" :size="16"/>
-        </button>
+  <div class="nf-shop-layout">
+    <section class="nf-shop-card">
+      <div class="nf-shop-card-head">
+        <div>
+          <span class="nf-label" style="color:var(--nf-gold)">Para comprar</span>
+          <h2 style="margin-top:3px">O que falta</h2>
+        </div>
+        <span class="nf-label">{{ pending.length }} {{ pending.length === 1 ? "item" : "itens" }}</span>
       </div>
-    </div>
-  </div>
+      <div class="nf-shop-progress" aria-hidden="true"><i :style="{ width: (items.length ? (done.length / items.length) * 100 : 0) + '%' }"></i></div>
 
-  <div v-if="done.length > 0" class="rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 p-6">
-    <div class="mb-4 flex items-center justify-between">
-      <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">Comprados <span class="text-sm font-normal text-gray-400">({{ done.length }})</span></h3>
-      <button @click="S.shoppingClearDone" class="inline-flex h-8 cursor-pointer items-center justify-center gap-2 rounded-xl px-3 text-xs font-medium text-gray-600 transition-all hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-100">Limpar</button>
-    </div>
-    <div class="space-y-1.5">
-      <div v-for="s in done" :key="s.id" class="flex items-center gap-3 rounded-xl px-3 py-2.5">
-        <button @click="S.shoppingToggle(s.id)" class="grid size-5 cursor-pointer place-content-center rounded-full bg-emerald-500 text-white transition-colors" aria-label="Desmarcar">
-          <Icon name="check" :size="12"/>
-        </button>
-        <span class="flex-1 text-sm text-gray-400 line-through">{{ s.text }}</span>
-        <button @click="S.shoppingRemove(s.id)" class="cursor-pointer text-gray-400 transition-colors hover:text-red-500" aria-label="Remover">
-          <Icon name="trash-2" :size="16"/>
-        </button>
+      <div v-if="pending.length === 0" class="nf-shop-empty">
+        <div class="nf-empty">
+          <Icon name="shopping-basket" :size="25"/>
+          <p>Lista em dia.</p>
+          <small>Adicione itens acima ou use “Preencher básicos” para começar.</small>
+          <button type="button" @click="seed" class="nf-btn nf-btn-primary nf-btn-sm" style="margin-top:12px">Preencher básicos</button>
+        </div>
       </div>
-    </div>
+      <div v-else class="nf-shop-list">
+        <div v-for="s in pending" :key="s.id" class="nf-shop-row">
+          <button type="button" @click="S.shoppingToggle(s.id)" class="nf-shop-check" aria-label="Marcar como comprado"></button>
+          <span class="nf-shop-text">{{ s.text }}</span>
+          <button type="button" @click="S.shoppingRemove(s.id)" class="nf-del" aria-label="Remover item"><Icon name="trash-2" :size="13"/></button>
+        </div>
+      </div>
+      <p class="nf-shop-note">{{ done.length }} de {{ items.length }} comprados · os itens marcados descem para a lista de comprados.</p>
+    </section>
+
+    <aside class="nf-shop-card nf-shop-done">
+      <div class="nf-shop-card-head">
+        <div>
+          <span class="nf-label">Já no carrinho</span>
+          <h2 style="margin-top:3px">Comprados</h2>
+        </div>
+        <button v-if="done.length" type="button" @click="S.shoppingClearDone" class="nf-link" style="color:var(--nf-muted)">Limpar</button>
+      </div>
+      <div v-if="done.length === 0" class="nf-shop-empty" style="padding-top:2px">
+        <p class="nf-section-note" style="margin:0">Nada comprado ainda. Marque os itens conforme for colocando no carrinho.</p>
+      </div>
+      <div v-else class="nf-shop-list">
+        <div v-for="s in done" :key="s.id" class="nf-shop-row done">
+          <button type="button" @click="S.shoppingToggle(s.id)" class="nf-shop-check on" aria-label="Desmarcar item"><Icon name="check" :size="11"/></button>
+          <span class="nf-shop-text">{{ s.text }}</span>
+          <button type="button" @click="S.shoppingRemove(s.id)" class="nf-del" aria-label="Remover item"><Icon name="trash-2" :size="13"/></button>
+        </div>
+      </div>
+    </aside>
   </div>
-</div>`,
+</div>
+`,
   };
 
   /* ══════════════════════ EVOLUÇÃO (Estatísticas) ══════════════════════ */
@@ -237,24 +271,11 @@
       totalK() { return this.pk + this.ck + this.fk; },
       cards() {
         return [
-          { label: "Média diária (7d)", value: String(Math.round(this.avg)), unit: "kcal", emoji: "📊" },
-          { label: "Dias na meta", value: String(this.onGoal), unit: "de 7", emoji: "🎯" },
-          { label: "Ofensiva", value: String(this.streak), unit: this.streak === 1 ? "dia" : "dias", emoji: "🔥" },
-          { label: "Refeições (7d)", value: String(this.meals7), unit: "registradas", emoji: "🍽️" },
+          { label: "Média diária (7d)", value: String(Math.round(this.avg)), unit: "kcal", icon: "bar-chart-3" },
+          { label: "Dias na meta", value: String(this.onGoal), unit: "de 7", icon: "target" },
+          { label: "Ofensiva", value: String(this.streak), unit: this.streak === 1 ? "dia" : "dias", icon: "flame" },
+          { label: "Refeições (7d)", value: String(this.meals7), unit: "registradas", icon: "utensils-crossed" },
         ];
-      },
-    },
-    methods: {
-      isUnlocked(a) { return this.unlockedIds.indexOf(a.id) !== -1; },
-      registerWeight() {
-        const n = parseFloat(String(this.weightInput).replace(",", "."));
-        if (!n || n <= 0 || n > 500) {
-          Store.showToast("Digite um peso válido 🙂");
-          return;
-        }
-        Store.weightSet(n);
-        this.weightInput = "";
-        Store.showToast("⚖️ Peso registrado!");
       },
       chartPoints() {
         if (this.weightList.length < 2) return "";
@@ -270,99 +291,152 @@
         }).join(" ");
       },
     },
-    template: `
-<div class="space-y-6">
-  <div>
-    <h2 class="text-xl font-bold">Sua evolução 📈</h2>
-    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Como você está indo nos últimos 7 dias</p>
-  </div>
-
-  <div class="grid grid-cols-2 gap-4 xl:grid-cols-4">
-    <div v-for="(c, idx) in cards" :key="c.label" class="rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg animate-fade-up" :class="'d' + (idx + 1)">
-      <span class="text-2xl transition-transform duration-300 hover:scale-125 hover:animate-wiggle">{{ c.emoji }}</span>
-      <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">{{ c.label }}</p>
-      <p class="nf-num text-2xl text-gray-900 dark:text-gray-100">{{ c.value }} <span class="text-sm font-normal text-gray-400">{{ c.unit }}</span></p>
+    methods: {
+      isUnlocked(a) { return this.unlockedIds.indexOf(a.id) !== -1; },
+      achIcon(a) {
+        const map = {
+          "first-meal": "utensils-crossed",
+          "meals-25": "chef-hat",
+          "streak-3": "flame",
+          "streak-7": "flame",
+          "water-master": "droplet",
+          "balanced-day": "target",
+          "planner-pro": "calendar-days",
+          "shopper": "shopping-basket",
+          "weight-log": "scale",
+          "protein-star": "activity",
+        };
+        return map[a.id] || "sparkles";
+      },
+      registerWeight() {
+        const n = parseFloat(String(this.weightInput).replace(",", "."));
+        if (!n || n <= 0 || n > 500) {
+          Store.showToast("Digite um peso válido.");
+          return;
+        }
+        Store.weightSet(n);
+        this.weightInput = "";
+        Store.showToast("Peso registrado.");
+      },
+    },
+    template: `<div class="nf-stats">
+  <header class="nf-page-head">
+    <div>
+      <div class="nf-eyebrow">Seu percurso</div>
+      <h1 class="nf-page-title">Sua <em>evolução.</em></h1>
+      <p class="nf-page-sub">Como você está indo nos últimos 7 dias. Sem cobrança — só clareza para escolher o próximo passo.</p>
     </div>
+    <div class="nf-page-head-actions">
+      <span class="nf-label">{{ Math.round(avg) }} kcal de média</span>
+    </div>
+  </header>
+
+  <div class="nf-stat-cards nf-stagger">
+    <article v-for="c in cards" :key="c.label" class="nf-stat-card">
+      <span class="nf-stat-icon"><Icon :name="c.icon" :size="14"/></span>
+      <b>{{ c.value }} <small>{{ c.unit }}</small></b>
+      <span>{{ c.label }}</span>
+    </article>
   </div>
 
-  <div class="rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 p-6">
-    <h3 class="mb-6 text-lg font-semibold text-gray-900 dark:text-gray-100">Calorias por dia</h3>
-    <div class="flex h-52 items-end gap-2 sm:gap-3">
-      <div v-for="d in days" :key="d.key" class="flex h-full flex-1 flex-col items-center">
-        <span class="mb-1 h-4 text-[10px] font-medium text-gray-400">{{ d.kcal > 0 ? Math.round(d.kcal) : "" }}</span>
-        <div class="relative flex h-full w-full items-end">
-          <div class="absolute left-0 right-0 z-10 border-t-2 border-dashed border-gray-300 dark:border-gray-600" :style="{ bottom: (user.calorieGoal / max) * 100 + '%' }"></div>
-          <div class="w-full origin-bottom rounded-t-lg transition-all duration-500 animate-grow" :class="d.kcal > user.calorieGoal * 1.1 ? 'bg-gradient-to-t from-amber-400 to-amber-300' : d.kcal > 0 ? 'bg-gradient-to-t from-emerald-600 to-emerald-400' : 'bg-gray-100 dark:bg-gray-800'" :style="{ height: Math.max(2, (d.kcal / max) * 100) + '%' }"></div>
+  <section class="nf-panel nf-chart-card">
+    <div class="nf-chart-head">
+      <div>
+        <span class="nf-label" style="color:var(--nf-gold)">Calorias por dia</span>
+        <h2 style="margin-top:3px">A semana em perspectiva</h2>
+      </div>
+      <span class="nf-label">meta {{ user.calorieGoal }} kcal</span>
+    </div>
+    <div class="nf-chart-plot">
+      <div class="nf-chart-goal-layer" aria-hidden="true">
+        <div class="nf-chart-goal" :style="{ bottom: (user.calorieGoal / max) * 100 + '%' }"><span>{{ user.calorieGoal }}</span></div>
+      </div>
+      <div v-for="d in days" :key="d.key" class="nf-chart-col">
+        <div class="nf-chart-track">
+          <span v-if="d.kcal > 0" class="nf-chart-kcal" :style="{ bottom: 'calc(' + Math.max(2, (d.kcal / max) * 100) + '% + 4px)' }">{{ Math.round(d.kcal) }}</span>
+          <div class="nf-chart-bar" :class="{ over: d.kcal > user.calorieGoal * 1.1, zero: d.kcal === 0 }" :style="{ height: Math.max(2, (d.kcal / max) * 100) + '%' }"></div>
         </div>
-        <span class="mt-2 text-[10px] font-medium" :class="d.isToday ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-400'">{{ d.label }}</span>
+        <span class="nf-chart-day" :class="{ today: d.isToday }">{{ d.label }}</span>
       </div>
     </div>
-    <p class="mt-4 text-xs text-gray-400">A linha tracejada é sua meta diária ({{ user.calorieGoal }} kcal). Barras âmbar indicam dias acima da meta.</p>
-  </div>
+    <p class="nf-chart-note">A linha tracejada é sua meta diária. Barras em tom rosado indicam dias acima da meta.</p>
+  </section>
 
-  <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-    <div class="rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 p-6">
-      <h3 class="mb-4 text-lg font-semibold text-gray-900 dark:text-gray-100">⚖️ Peso</h3>
-      <div class="flex gap-2">
-        <input v-model="weightInput" @keydown.enter="registerWeight" type="number" step="0.1" min="30" max="400" placeholder="Peso de hoje (kg)" class="h-10 w-full rounded-xl border border-gray-200 bg-white px-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-100 dark:placeholder:text-gray-500"/>
-        <button @click="registerWeight" :disabled="!weightInput" class="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 text-sm font-medium text-white shadow-sm transition-all hover:bg-emerald-600 disabled:pointer-events-none disabled:opacity-50">
-          <Icon name="scale" :size="16"/> Registrar
-        </button>
+  <div class="nf-two-col">
+    <section class="nf-panel">
+      <div class="nf-panel-head">
+        <div>
+          <span class="nf-label" style="color:var(--nf-gold)">Peso</span>
+          <h2 style="margin-top:3px">Registro de hoje</h2>
+        </div>
+        <Icon name="scale" :size="18" style="color:var(--nf-gold)"/>
+      </div>
+      <div class="nf-weight-entry">
+        <input v-model="weightInput" @keydown.enter="registerWeight" type="number" step="0.1" min="30" max="400" placeholder="Peso de hoje (kg)" class="nf-input"/>
+        <button type="button" @click="registerWeight" :disabled="!weightInput" class="nf-btn nf-btn-primary"><Icon name="plus" :size="14"/> Registrar</button>
       </div>
 
-      <div v-if="currentWeight !== null" class="mt-4">
-        <div class="flex items-end gap-3">
-          <span class="nf-num text-3xl text-gray-900 dark:text-gray-100">{{ currentWeight }}<span class="text-base font-normal text-gray-400"> kg</span></span>
-          <span v-if="delta !== null && Math.abs(delta) >= 0.1" class="pb-1 text-sm font-medium" :class="delta < 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'">
-            {{ delta < 0 ? "▼" : "▲" }} {{ Math.abs(delta).toFixed(1) }} kg desde o primeiro registro
+      <div v-if="currentWeight !== null">
+        <div class="nf-weight-now">
+          <b>{{ currentWeight }}<small> kg</small></b>
+          <span v-if="delta !== null && Math.abs(delta) >= 0.1" class="nf-weight-delta" :class="delta < 0 ? 'down' : 'up'">
+            {{ delta < 0 ? "−" : "+" }}{{ Math.abs(delta).toFixed(1) }} kg desde o início
           </span>
         </div>
-        <svg v-if="weightList.length >= 2" viewBox="0 0 100 40" class="h-16 w-full" preserveAspectRatio="none">
-          <polyline :points="chartPoints" fill="none" stroke-width="2" class="stroke-emerald-500" vector-effect="non-scaling-stroke"></polyline>
+        <svg v-if="weightList.length >= 2" viewBox="0 0 100 40" class="nf-weight-chart" preserveAspectRatio="none" aria-hidden="true">
+          <polyline :points="chartPoints" fill="none" vector-effect="non-scaling-stroke"></polyline>
         </svg>
-        <div class="mt-2 flex flex-wrap gap-1.5">
-          <span v-for="x in weightList.slice(-7).reverse()" :key="x.date" class="rounded-full bg-gray-100 px-2.5 py-1 text-[11px] font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-300">
-            {{ x.date.slice(8) }}/{{ x.date.slice(5, 7) }} · {{ x.value }}kg
+        <div class="nf-weight-chips">
+          <span v-for="x in weightList.slice(-7).reverse()" :key="x.date">{{ x.date.slice(8) }}/{{ x.date.slice(5, 7) }} · {{ x.value }} kg</span>
+        </div>
+      </div>
+      <p v-else class="nf-section-note" style="margin-top:14px">Registre seu peso para acompanhar a evolução ao longo das semanas.</p>
+    </section>
+
+    <section class="nf-panel">
+      <div class="nf-panel-head">
+        <div>
+          <span class="nf-label" style="color:var(--nf-gold)">Conquistas</span>
+          <h2 style="margin-top:3px">Pequenos marcos</h2>
+        </div>
+        <span class="nf-label">{{ unlockedIds.length }}/{{ ACH.length }}</span>
+      </div>
+      <div class="nf-ach-grid">
+        <div v-for="a in ACH" :key="a.id" class="nf-ach" :class="{ on: isUnlocked(a) }">
+          <span class="nf-ach-icon"><Icon :name="achIcon(a)" :size="13"/></span>
+          <span class="nf-ach-info">
+            <b>{{ a.title }}</b>
+            <small>{{ a.desc }}</small>
           </span>
         </div>
       </div>
-      <p v-else class="mt-4 text-sm text-gray-400">Registre seu peso para acompanhar a evolução 📉</p>
-    </div>
-
-    <div class="rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 p-6">
-      <div class="mb-4 flex items-center justify-between">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">🏆 Conquistas</h3>
-        <span class="text-sm font-medium text-gray-400">{{ unlockedIds.length }}/{{ ACH.length }}</span>
-      </div>
-      <div class="grid grid-cols-2 gap-2.5">
-        <div v-for="(a, idx) in ACH" :key="a.id" class="flex items-center gap-2.5 rounded-xl border p-3 transition-all duration-300 animate-fade-up hover:scale-[1.02]" :class="[isUnlocked(a) ? 'border-emerald-200 bg-emerald-50/60 shadow-sm shadow-emerald-500/10 dark:border-emerald-800 dark:bg-emerald-900/20' : 'border-gray-100 opacity-60 dark:border-gray-800', 'd' + (idx + 1)]">
-          <span class="text-2xl transition-transform duration-300" :class="isUnlocked(a) ? 'hover:scale-125' : 'grayscale'">{{ a.emoji }}</span>
-          <div class="min-w-0">
-            <p class="truncate text-xs font-semibold" :class="isUnlocked(a) ? 'text-emerald-700 dark:text-emerald-300' : 'text-gray-500 dark:text-gray-400'">{{ isUnlocked(a) ? a.title : "🔒 Bloqueada" }}</p>
-            <p class="truncate text-[11px] text-gray-400">{{ a.desc }}</p>
-          </div>
-        </div>
-      </div>
-    </div>
+    </section>
   </div>
 
-  <div class="rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 p-6">
-    <h3 class="mb-4 text-lg font-semibold text-gray-900 dark:text-gray-100">Distribuição de macros (hoje)</h3>
-    <p v-if="totalK === 0" class="py-4 text-center text-sm text-gray-400">Registre refeições hoje para ver a distribuição 🍽️</p>
-    <template v-else>
-      <div class="flex h-4 w-full overflow-hidden rounded-full">
-        <div class="bg-sky-500 transition-all duration-500" :style="{ width: (pk / totalK) * 100 + '%' }"></div>
-        <div class="bg-amber-500 transition-all duration-500" :style="{ width: (ck / totalK) * 100 + '%' }"></div>
-        <div class="bg-rose-500 transition-all duration-500" :style="{ width: (fk / totalK) * 100 + '%' }"></div>
+  <section class="nf-panel nf-macro-panel">
+    <div class="nf-panel-head">
+      <div>
+        <span class="nf-label" style="color:var(--nf-gold)">Hoje</span>
+        <h2 style="margin-top:3px">Distribuição de macros</h2>
       </div>
-      <div class="mt-4 flex flex-wrap gap-4 text-sm">
-        <span class="flex items-center gap-1.5 text-gray-600 dark:text-gray-300"><span class="size-3 rounded-full bg-sky-500"></span> Proteína {{ Math.round(pk) }} kcal</span>
-        <span class="flex items-center gap-1.5 text-gray-600 dark:text-gray-300"><span class="size-3 rounded-full bg-amber-500"></span> Carbos {{ Math.round(ck) }} kcal</span>
-        <span class="flex items-center gap-1.5 text-gray-600 dark:text-gray-300"><span class="size-3 rounded-full bg-rose-500"></span> Gordura {{ Math.round(fk) }} kcal</span>
+      <span class="nf-label">{{ Math.round(totalK) }} kcal</span>
+    </div>
+    <template v-if="totalK > 0">
+      <div class="nf-macro-dist">
+        <i class="p" :style="{ width: (pk / totalK) * 100 + '%' }"></i>
+        <i class="c" :style="{ width: (ck / totalK) * 100 + '%' }"></i>
+        <i class="f" :style="{ width: (fk / totalK) * 100 + '%' }"></i>
+      </div>
+      <div class="nf-macro-legend">
+        <span><i class="p"></i> Proteína · {{ Math.round(pk) }} kcal</span>
+        <span><i class="c"></i> Carboidratos · {{ Math.round(ck) }} kcal</span>
+        <span><i class="f"></i> Gordura · {{ Math.round(fk) }} kcal</span>
       </div>
     </template>
-  </div>
-</div>`,
+    <p v-else class="nf-section-note" style="margin:12px 0 0">Registre refeições hoje para ver a distribuição.</p>
+  </section>
+</div>
+`,
   };
 
   /* ══════════════════════ AJUSTES ══════════════════════ */
@@ -456,119 +530,154 @@
         }
       },
     },
-    template: `
-<div class="mx-auto max-w-2xl space-y-6">
-  <div class="rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 p-6">
-    <h3 class="mb-4 text-lg font-semibold text-gray-900 dark:text-gray-100">👤 Seu perfil</h3>
-    <div class="space-y-4">
-      <div>
-        <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Nome</label>
-        <input v-model="name" class="h-10 w-full rounded-xl border border-gray-200 bg-white px-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-100 dark:placeholder:text-gray-500"/>
-      </div>
-      <div>
-        <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Avatar</label>
-        <div class="grid grid-cols-8 gap-2">
-          <button v-for="e in AE" :key="e" type="button" @click="emoji = e" class="grid h-10 cursor-pointer place-content-center rounded-xl border text-xl transition-all duration-150" :class="emoji === e ? 'scale-110 border-emerald-500 bg-emerald-50 dark:bg-emerald-900/30' : 'border-gray-200 hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-gray-800'">{{ e }}</button>
-        </div>
-      </div>
-      <div class="grid grid-cols-2 gap-3 sm:grid-cols-5">
-        <div>
-          <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Calorias</label>
-          <input v-model.number="kcal" type="number" class="h-10 w-full rounded-xl border border-gray-200 bg-white px-3 text-sm text-gray-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-100"/>
-        </div>
-        <div>
-          <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Proteína (g)</label>
-          <input v-model.number="protein" type="number" class="h-10 w-full rounded-xl border border-gray-200 bg-white px-3 text-sm text-gray-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-100"/>
-        </div>
-        <div>
-          <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Carbos (g)</label>
-          <input v-model.number="carbs" type="number" class="h-10 w-full rounded-xl border border-gray-200 bg-white px-3 text-sm text-gray-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-100"/>
-        </div>
-        <div>
-          <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Gordura (g)</label>
-          <input v-model.number="fat" type="number" class="h-10 w-full rounded-xl border border-gray-200 bg-white px-3 text-sm text-gray-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-100"/>
-        </div>
-        <div>
-          <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Água (copos)</label>
-          <input v-model.number="water" type="number" class="h-10 w-full rounded-xl border border-gray-200 bg-white px-3 text-sm text-gray-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-100"/>
-        </div>
-      </div>
-      <button @click="saveProfile" class="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 text-sm font-medium text-white shadow-sm transition-all hover:bg-emerald-600">{{ saved ? "✅ Salvo!" : "Salvar alterações" }}</button>
+    template: `<div class="nf-settings">
+  <header class="nf-page-head">
+    <div>
+      <div class="nf-eyebrow">Do seu jeito</div>
+      <h1 class="nf-page-title">Seus <em>ajustes.</em></h1>
+      <p class="nf-page-sub">Perfil, metas, lembretes e dados. Tudo fica no seu aparelho — você decide o que compartilhar.</p>
     </div>
-  </div>
-
-  <div class="rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 p-6">
-    <div class="mb-4 flex items-center justify-between">
-      <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">🔔 Lembretes</h3>
-      <button type="button" @click="S.updateSettings({ notificationsEnabled: !settings.notificationsEnabled })" role="switch" :aria-checked="String(settings.notificationsEnabled)" class="relative h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors" :class="settings.notificationsEnabled ? 'bg-emerald-500' : 'bg-gray-300 dark:bg-gray-700'">
-        <span class="absolute left-0.5 top-0.5 size-5 rounded-full bg-white shadow transition-transform" :class="settings.notificationsEnabled && 'translate-x-5'"></span>
-      </button>
+    <div class="nf-page-head-actions">
+      <span class="nf-label">NutriFlow · local e privado</span>
     </div>
-    <p class="mb-4 text-sm text-gray-500 dark:text-gray-400">Receba avisos na hora de se alimentar — no computador e no celular.</p>
+  </header>
 
-    <p v-if="perm === 'unsupported'" class="rounded-xl bg-amber-50 p-3 text-sm text-amber-700 dark:bg-amber-900/20 dark:text-amber-300">Este navegador não suporta notificações.</p>
-    <button v-else-if="perm !== 'granted'" @click="enableNotifs" class="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-50 px-4 text-sm font-medium text-emerald-700 transition-all hover:bg-emerald-100 dark:bg-emerald-900/30 dark:text-emerald-300 dark:hover:bg-emerald-900/50">🔔 Permitir notificações</button>
-    <p v-else class="mb-4 inline-block rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">✅ Permissão concedida</p>
+  <div class="nf-settings-grid">
+    <div class="nf-settings-col">
+      <section class="nf-setting-card">
+        <div class="nf-setting-head">
+          <div>
+            <div class="nf-setting-title"><span><Icon name="user" :size="14"/></span><h2>Seu perfil</h2></div>
+            <p>Como você aparece no app e quais são suas metas diárias.</p>
+          </div>
+          <span class="nf-label">{{ user ? user.name : "" }}</span>
+        </div>
 
-    <div class="mt-4">
-      <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Horários dos lembretes</label>
-      <div class="flex flex-wrap gap-2">
-        <span v-for="t in settings.reminderTimes" :key="t" class="flex items-center gap-1.5 rounded-full border border-gray-200 px-3 py-1.5 text-sm font-medium dark:border-gray-800">
-          ⏰ {{ t }}
-          <button @click="removeTime(t)" class="cursor-pointer text-gray-400 hover:text-red-500" :aria-label="'Remover ' + t">
-            <Icon name="x" :size="14"/>
+        <div class="nf-field" style="margin-bottom:12px">
+          <label class="nf-field-label">Nome</label>
+          <input v-model="name" class="nf-input" placeholder="Seu nome"/>
+        </div>
+
+        <div class="nf-field" style="margin-bottom:12px">
+          <label class="nf-field-label">Avatar</label>
+          <div class="nf-avatar-grid">
+            <button v-for="e in AE" :key="e" type="button" @click="emoji = e" class="nf-avatar-choice" :class="{ on: emoji === e }" :aria-label="'Escolher avatar ' + e">{{ e }}</button>
+          </div>
+        </div>
+
+        <div class="nf-field-grid">
+          <div>
+            <label class="nf-field-label">Calorias</label>
+            <input v-model.number="kcal" type="number" class="nf-input"/>
+          </div>
+          <div>
+            <label class="nf-field-label">Proteína</label>
+            <input v-model.number="protein" type="number" class="nf-input"/>
+          </div>
+          <div>
+            <label class="nf-field-label">Carbos</label>
+            <input v-model.number="carbs" type="number" class="nf-input"/>
+          </div>
+          <div>
+            <label class="nf-field-label">Gordura</label>
+            <input v-model.number="fat" type="number" class="nf-input"/>
+          </div>
+          <div>
+            <label class="nf-field-label">Água</label>
+            <input v-model.number="water" type="number" class="nf-input"/>
+          </div>
+        </div>
+
+        <button type="button" @click="saveProfile" class="nf-btn nf-btn-primary" style="margin-top:14px">
+          <Icon :name="saved ? 'check' : 'check-circle'" :size="15"/>
+          {{ saved ? "Alterações salvas" : "Salvar alterações" }}
+        </button>
+      </section>
+
+      <section class="nf-setting-card">
+        <div class="nf-setting-head">
+          <div>
+            <div class="nf-setting-title"><span><Icon name="bell" :size="14"/></span><h2>Lembretes</h2></div>
+            <p>Receba avisos na hora de se alimentar — no computador e no celular.</p>
+          </div>
+          <button type="button" @click="S.updateSettings({ notificationsEnabled: !settings.notificationsEnabled })" role="switch" :aria-checked="String(settings.notificationsEnabled)" class="nf-switch" :class="{ on: settings.notificationsEnabled }" aria-label="Ativar lembretes"><i></i></button>
+        </div>
+
+        <p v-if="perm === 'unsupported'" class="nf-banner" style="margin-bottom:12px"><Icon name="info" :size="15"/> Este navegador não suporta notificações.</p>
+        <button v-else-if="perm !== 'granted'" type="button" @click="enableNotifs" class="nf-btn nf-btn-ghost" style="margin-bottom:12px">
+          <Icon name="bell" :size="14"/> Permitir notificações
+        </button>
+        <span v-else class="nf-chip nf-chip--gold" style="margin-bottom:12px"><Icon name="check-circle" :size="12"/> Permissão concedida</span>
+
+        <div class="nf-field">
+          <label class="nf-field-label">Horários dos lembretes</label>
+          <div class="nf-time-chips">
+            <span v-for="t in settings.reminderTimes" :key="t" class="nf-time-chip">
+              <Icon name="clock" :size="11"/> {{ t }}
+              <button type="button" @click="removeTime(t)" :aria-label="'Remover ' + t"><Icon name="x" :size="11"/></button>
+            </span>
+          </div>
+          <div class="nf-time-add">
+            <input v-model="newTime" type="time" class="nf-input"/>
+            <button type="button" @click="addTime" :disabled="!newTime" class="nf-btn nf-btn-ghost nf-btn-sm">Adicionar</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="nf-settings-col">
+      <section class="nf-setting-card">
+        <div class="nf-setting-head">
+          <div>
+            <div class="nf-setting-title"><span><Icon name="sun" :size="14"/></span><h2>Aparência</h2></div>
+            <p>Escolha a luz que combina com o seu momento.</p>
+          </div>
+        </div>
+        <div class="nf-theme-grid">
+          <button type="button" @click="S.updateSettings({ theme: 'light' })" class="nf-theme-choice" :class="{ on: settings.theme === 'light' }">
+            <Icon name="sun" :size="22"/> Claro
           </button>
-        </span>
-      </div>
-      <div class="mt-3 flex gap-2">
-        <input v-model="newTime" type="time" class="h-10 w-40 rounded-xl border border-gray-200 bg-white px-3 text-sm text-gray-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-100"/>
-        <button @click="addTime" :disabled="!newTime" class="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 disabled:pointer-events-none disabled:opacity-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800">Adicionar</button>
-      </div>
+          <button type="button" @click="S.updateSettings({ theme: 'dark' })" class="nf-theme-choice" :class="{ on: settings.theme === 'dark' }">
+            <Icon name="moon" :size="22"/> Escuro
+          </button>
+        </div>
+      </section>
+
+      <section class="nf-setting-card">
+        <div class="nf-setting-head">
+          <div>
+            <div class="nf-setting-title"><span><Icon name="download" :size="14"/></span><h2>Instalar app</h2></div>
+            <p>{{ installable ? "Instale o NutriFlow como um aplicativo no seu dispositivo." : "No computador: use o ícone de instalar na barra de endereço. No Android: menu ⋮ → Instalar app." }}</p>
+          </div>
+        </div>
+        <p v-if="!secure" class="nf-setting-note">No Android, a instalação exige HTTPS. Abrir pelo IP local em HTTP não habilita o app instalado.</p>
+        <button v-if="installable" type="button" @click="install" class="nf-btn nf-btn-primary">
+          <Icon name="download" :size="15"/> Instalar agora
+        </button>
+      </section>
+
+      <section class="nf-setting-card">
+        <div class="nf-setting-head">
+          <div>
+            <div class="nf-setting-title"><span><Icon name="download" :size="14"/></span><h2>Seus dados</h2></div>
+            <p>Backup completo de perfis, refeições, água, peso, planejamento e compras.</p>
+          </div>
+        </div>
+        <div class="nf-row" style="flex-wrap:wrap;gap:6px">
+          <button type="button" @click="downloadBackup" class="nf-btn nf-btn-primary"><Icon name="download" :size="14"/> Baixar backup</button>
+          <button type="button" @click="pickRestore" class="nf-btn nf-btn-ghost"><Icon name="refresh-ccw" :size="14"/> Restaurar</button>
+          <input ref="restoreInput" type="file" accept="application/json,.json" style="display:none" @change="restoreFile"/>
+          <button type="button" @click="switchProfile" class="nf-btn nf-btn-ghost"><Icon name="log-out" :size="14"/> Trocar perfil</button>
+        </div>
+        <div style="margin-top:14px;padding-top:13px;border-top:1px solid var(--nf-line)">
+          <button type="button" @click="wipe" class="nf-btn nf-btn-danger"><Icon name="trash-2" :size="14"/> Apagar todos os dados</button>
+          <p class="nf-setting-note">Esta ação não pode ser desfeita. Baixe um backup antes se precisar.</p>
+        </div>
+      </section>
     </div>
   </div>
-
-  <div class="rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 p-6">
-    <h3 class="mb-4 text-lg font-semibold text-gray-900 dark:text-gray-100">🎨 Aparência</h3>
-    <div class="flex gap-3">
-      <button @click="S.updateSettings({ theme: 'light' })" class="flex flex-1 cursor-pointer flex-col items-center gap-2 rounded-2xl border p-5 transition-all hover:-translate-y-0.5" :class="settings.theme === 'light' ? 'border-emerald-500 bg-emerald-50 shadow-md shadow-emerald-500/20 dark:bg-emerald-900/20' : 'border-gray-200 hover:border-gray-300 dark:border-gray-800'">
-        <Icon name="sun" :size="24" class="text-amber-500 transition-transform hover:scale-125 hover:rotate-45"/>
-        <span class="text-sm font-medium">Claro</span>
-      </button>
-      <button @click="S.updateSettings({ theme: 'dark' })" class="flex flex-1 cursor-pointer flex-col items-center gap-2 rounded-2xl border p-5 transition-all hover:-translate-y-0.5" :class="settings.theme === 'dark' ? 'border-emerald-500 bg-emerald-50 shadow-md shadow-emerald-500/20 dark:bg-emerald-900/20' : 'border-gray-200 hover:border-gray-300 dark:border-gray-800'">
-        <Icon name="moon" :size="24" class="text-indigo-500 transition-transform hover:scale-125 hover:-rotate-12"/>
-        <span class="text-sm font-medium">Escuro</span>
-      </button>
-    </div>
-  </div>
-
-  <div class="rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 p-6">
-    <h3 class="mb-2 text-lg font-semibold text-gray-900 dark:text-gray-100">📲 Instalar aplicativo</h3>
-    <p class="mb-4 text-sm text-gray-500 dark:text-gray-400">{{ installable ? "Instale o NutriFlow como um aplicativo no seu dispositivo." : "No computador: ícone de instalar na barra de endereço. No Android: abra a versão em HTTPS e use o menu ⋮ → \\"Instalar app\\"." }}</p>
-    <p v-if="!secure" class="mb-4 text-xs text-gray-400 dark:text-gray-500">No Android, a instalação exige HTTPS. Abrir pelo IP local em HTTP não habilita o app instalado.</p>
-    <button v-if="installable" @click="install" class="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 text-sm font-medium text-white shadow-sm transition-all hover:bg-emerald-600">
-      <Icon name="download" :size="16"/> Instalar agora
-    </button>
-  </div>
-
-  <div class="rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 p-6">
-    <h3 class="mb-4 text-lg font-semibold text-gray-900 dark:text-gray-100">🗄️ Dados</h3>
-    <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-      <button @click="downloadBackup" class="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 text-sm font-medium text-white shadow-sm transition-all hover:bg-emerald-600">
-        <Icon name="download" :size="16"/> Baixar backup
-      </button>
-      <button @click="pickRestore" class="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800">
-        <Icon name="refresh-ccw" :size="16"/> Restaurar backup
-      </button>
-      <input ref="restoreInput" type="file" accept="application/json,.json" class="hidden" @change="restoreFile"/>
-      <button @click="switchProfile" class="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800">Trocar de perfil</button>
-      <button @click="wipe" class="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl bg-red-500 px-4 text-sm font-medium text-white transition-all hover:bg-red-600">
-        <Icon name="trash-2" :size="16"/> Apagar tudo
-      </button>
-    </div>
-    <p class="mt-3 text-xs text-gray-400 dark:text-gray-500">Seus dados ficam salvos neste navegador. O backup inclui perfis, refeições, água, peso, planejamento e compras.</p>
-    <p class="mt-1 text-xs text-gray-400 dark:text-gray-500">Guarde o arquivo de backup em um lugar seguro ou leve-o para outro dispositivo.</p>
-  </div>
-</div>`,
+</div>
+`,
   };
 
   /* ══════════════════════ ONBOARDING ══════════════════════ */
@@ -662,95 +771,113 @@
         }
       },
     },
-    template: `
-<div class="flex min-h-[100dvh] items-center justify-center p-4 text-gray-900 dark:text-gray-100">
-  <div class="w-full max-w-lg py-4">
-    <div class="w-full">
-      <div class="mb-8 text-center">
-        <div data-nf-brand-target="onboarding" class="mx-auto mb-4 grid size-20 place-content-center rounded-3xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-5xl shadow-xl shadow-emerald-500/40 transition-transform duration-300 hover:animate-wiggle hover:scale-110" :class="{ 'animate-float': !bootSplash }">🥗</div>
-        <h1 class="text-gradient text-4xl font-extrabold tracking-tight">NutriFlow</h1>
-        <p class="mt-2 text-gray-500 dark:text-gray-400">Coma bem, todos os dias — sem complicação.</p>
-        <button v-if="creating" @click="pickRestore" class="mt-3 cursor-pointer rounded-full border border-gray-200 bg-white/70 px-3 py-1.5 text-xs font-medium text-gray-500 shadow-sm transition-colors hover:border-emerald-400 hover:text-emerald-600 dark:border-gray-800 dark:bg-gray-900/70 dark:text-gray-400 dark:hover:border-emerald-600 dark:hover:text-emerald-400">Já tenho um backup</button>
-        <input v-if="creating" ref="restoreInput" type="file" accept="application/json,.json" class="hidden" @change="restoreFile"/>
+    template: `<div class="nf-auth">
+  <div class="nf-auth-ambient" aria-hidden="true">
+    <i class="a"></i><i class="b"></i><div class="nf-auth-grid"></div>
+  </div>
+
+  <div class="nf-auth-inner">
+    <header class="nf-auth-brand nf-rise">
+      <span class="nf-brand-mark nf-brand-mark--lg">N</span>
+      <div>
+        <p class="nf-auth-name">NutriFlow</p>
+        <p class="nf-auth-tag">nutrição leve, todo dia</p>
+      </div>
+    </header>
+
+    <div v-if="!creating" class="nf-auth-card nf-rise" style="--nf-delay:.1s">
+      <div class="nf-auth-head">
+        <span class="nf-eyebrow">Bem-vindo de volta</span>
+        <h1>Quem está <em>com fome?</em></h1>
+        <p>Escolha seu perfil para continuar de onde parou.</p>
       </div>
 
-      <div v-if="!creating" class="animate-fade-up rounded-2xl border border-gray-200 bg-white shadow-xl shadow-emerald-500/5 dark:border-gray-800 dark:bg-gray-900 p-6">
-        <h2 class="mb-1 text-lg font-semibold">Quem está com fome? 😋</h2>
-        <p class="mb-4 text-xs text-gray-400 dark:text-gray-500">Toque no <span class="font-bold">×</span> de um perfil para apagá-lo.</p>
-        <div class="grid grid-cols-2 gap-3">
-          <div v-for="u in users" :key="u.id" class="relative">
-            <button @click="selectUser(u.id)" class="flex w-full cursor-pointer items-center gap-2.5 rounded-xl border border-gray-200 p-3 pr-8 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-400 hover:bg-emerald-50/50 hover:shadow-md dark:border-gray-800 dark:hover:border-emerald-600 dark:hover:bg-emerald-900/20 sm:gap-3 sm:p-4 sm:pr-10">
-              <span class="text-2xl transition-transform duration-200 hover:scale-125 sm:text-3xl">{{ u.emoji }}</span>
-              <span class="truncate text-sm font-medium sm:text-base">{{ u.name }}</span>
-            </button>
-            <button type="button" @click.stop="askDelete(u)" class="absolute right-1 top-1 grid size-7 cursor-pointer place-content-center rounded-full border border-gray-200 bg-white/90 text-gray-400 shadow-sm transition-all hover:border-red-300 hover:bg-red-50 hover:text-red-500 dark:border-gray-700 dark:bg-gray-900/90 dark:text-gray-500 dark:hover:border-red-900 dark:hover:bg-red-950/40 dark:hover:text-red-400" :aria-label="'Apagar perfil de ' + u.name" title="Apagar perfil">
-              <Icon name="x" :size="13"/>
-            </button>
-          </div>
-          <button @click="startCreating" class="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-gray-300 p-3 text-gray-500 transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-400 hover:text-emerald-600 dark:border-gray-700 sm:p-4">
-            <span class="text-2xl sm:text-3xl">＋</span>
-            <span class="text-sm font-medium sm:text-base">Novo perfil</span>
+      <div class="nf-profiles">
+        <div v-for="u in users" :key="u.id" class="nf-profile-wrap">
+          <button type="button" @click="selectUser(u.id)" class="nf-profile-card">
+            <span class="nf-profile-emoji" aria-hidden="true">{{ u.emoji }}</span>
+            <span class="nf-profile-name">{{ u.name }}</span>
+            <Icon name="arrow-right" :size="14"/>
+          </button>
+          <button type="button" @click.stop="askDelete(u)" class="nf-profile-del" :aria-label="'Apagar perfil de ' + u.name" title="Apagar perfil">
+            <Icon name="x" :size="12"/>
           </button>
         </div>
+        <button type="button" @click="startCreating" class="nf-profile-new">
+          <span><Icon name="plus" :size="17"/></span>
+          <b>Novo perfil</b>
+          <small>Comece do zero</small>
+        </button>
+      </div>
+    </div>
+
+    <form v-else class="nf-auth-card nf-rise" style="--nf-delay:.1s" @submit.prevent="create">
+      <div class="nf-auth-head">
+        <span class="nf-eyebrow">Novo perfil</span>
+        <h1>Vamos começar <em>do seu jeito.</em></h1>
+        <p>Só o essencial para o app calcular suas metas com precisão.</p>
       </div>
 
-      <div v-else class="animate-fade-up d1 space-y-5 rounded-2xl border border-gray-200 bg-white shadow-xl shadow-emerald-500/5 dark:border-gray-800 dark:bg-gray-900 p-6">
-        <h2 class="text-lg font-semibold">Criar seu perfil</h2>
-
-        <div>
-          <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Como podemos te chamar?</label>
-          <input ref="nameInput" v-model="name" @keydown.enter="create" placeholder="Seu nome" class="h-10 w-full rounded-xl border border-gray-200 bg-white px-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-100 dark:placeholder:text-gray-500"/>
-        </div>
-
-        <div>
-          <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Escolha seu avatar</label>
-          <div class="grid grid-cols-8 gap-2">
-            <button v-for="e in AE" :key="e" type="button" @click="emoji = e" class="grid h-10 cursor-pointer place-content-center rounded-xl border text-xl transition-all duration-200 hover:-translate-y-1 hover:bg-gray-50 active:scale-90 dark:hover:bg-gray-800" :class="emoji === e ? 'scale-110 border-emerald-500 bg-emerald-50 animate-pop-in dark:bg-emerald-900/30' : 'border-gray-200 dark:border-gray-800'">{{ e }}</button>
-          </div>
-        </div>
-
-        <div>
-          <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Meta diária de calorias</label>
-          <div class="flex flex-wrap gap-2">
-            <button v-for="p in presets" :key="p" @click="kcal = p" class="cursor-pointer rounded-full border px-4 py-1.5 text-sm font-medium transition-all" :class="kcal === p ? 'border-emerald-500 bg-emerald-500 text-white shadow-lg shadow-emerald-500/40 scale-105' : 'border-gray-200 text-gray-600 hover:-translate-y-0.5 hover:border-emerald-400 dark:border-gray-700 dark:text-gray-300'">{{ p }} kcal</button>
-          </div>
-        </div>
-
-        <div class="animate-fade-up d2 grid grid-cols-3 gap-3 rounded-xl bg-gradient-to-r from-emerald-50 via-teal-50 to-sky-50 p-3 text-center text-xs text-gray-500 dark:from-emerald-900/20 dark:via-teal-900/15 dark:to-sky-900/20 dark:text-gray-400">
-          <div><span class="block text-base font-bold text-emerald-600 dark:text-emerald-400">{{ protein }}g</span> Proteína</div>
-          <div><span class="block text-base font-bold text-sky-600 dark:text-sky-400">{{ carbs }}g</span> Carbos</div>
-          <div><span class="block text-base font-bold text-amber-600 dark:text-amber-400">{{ fat }}g</span> Gordura</div>
-        </div>
-
-        <div>
-          <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Meta de água (copos por dia)</label>
-          <input v-model.number="water" type="number" min="4" max="16" class="h-10 w-full rounded-xl border border-gray-200 bg-white px-3 text-sm text-gray-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-100"/>
-        </div>
-
-        <button @click="create" :disabled="!name.trim()" class="animate-fade-up d3 inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 text-base font-semibold tracking-wide text-white shadow-sm transition-all hover:bg-emerald-600 hover:shadow-emerald-500/60 disabled:pointer-events-none disabled:opacity-50">Começar agora 🚀</button>
+      <div class="nf-field">
+        <label class="nf-field-label" for="nf-onb-name">Como podemos te chamar?</label>
+        <input id="nf-onb-name" ref="nameInput" v-model="name" @keydown.enter="create" class="nf-input" placeholder="Seu nome" autocomplete="given-name"/>
       </div>
 
-      <div class="mt-6 flex justify-center gap-2">
-        <button @click="setTheme('light')" class="cursor-pointer rounded-full px-4 py-1.5 text-xs font-medium transition-all" :class="settings.theme === 'light' ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/40' : 'text-gray-500 hover:text-gray-700 dark:text-gray-400'">☀️ Claro</button>
-        <button @click="setTheme('dark')" class="cursor-pointer rounded-full px-4 py-1.5 text-xs font-medium transition-all" :class="settings.theme === 'dark' ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/40' : 'text-gray-500 hover:text-gray-700 dark:text-gray-400'">🌙 Escuro</button>
+      <div class="nf-field">
+        <label class="nf-field-label">Escolha seu avatar</label>
+        <div class="nf-avatar-grid nf-avatar-grid--onb">
+          <button v-for="e in AE" :key="e" type="button" @click="emoji = e" class="nf-avatar-choice" :class="{ on: emoji === e }" :aria-label="'Escolher avatar ' + e">{{ e }}</button>
+        </div>
       </div>
+
+      <div class="nf-field">
+        <label class="nf-field-label">Meta diária de calorias</label>
+        <div class="nf-presets">
+          <button v-for="p in presets" :key="p" type="button" @click="kcal = p" class="nf-preset" :class="{ on: kcal === p }">{{ p }} kcal</button>
+        </div>
+        <div class="nf-macro-preview">
+          <div><b>{{ protein }}g</b><span>proteína</span></div>
+          <div><b>{{ carbs }}g</b><span>carbos</span></div>
+          <div><b>{{ fat }}g</b><span>gordura</span></div>
+        </div>
+      </div>
+
+      <div class="nf-field">
+        <label class="nf-field-label" for="nf-onb-water">Meta de água (copos por dia)</label>
+        <input id="nf-onb-water" v-model.number="water" type="number" min="4" max="16" class="nf-input"/>
+      </div>
+
+      <button type="submit" :disabled="!name.trim()" class="nf-btn nf-btn-primary nf-btn-lg nf-auth-submit">
+        Começar agora <Icon name="arrow-right" :size="16"/>
+      </button>
+
+      <button v-if="users.length" type="button" @click="creating = false" class="nf-link nf-auth-back">
+        <Icon name="chevrons-left" :size="14"/> Voltar para os perfis
+      </button>
+      <p class="nf-auth-note">Seus dados ficam neste aparelho. Você pode baixar um backup quando quiser.</p>
+    </form>
+
+    <div class="nf-auth-foot">
+      <button type="button" @click="setTheme('light')" class="nf-auth-theme" :class="{ on: settings.theme === 'light' }"><Icon name="sun" :size="13"/> Claro</button>
+      <button type="button" @click="setTheme('dark')" class="nf-auth-theme" :class="{ on: settings.theme === 'dark' }"><Icon name="moon" :size="13"/> Escuro</button>
+      <button type="button" @click="pickRestore" class="nf-link" style="margin-left:6px">Já tenho um backup</button>
+      <input ref="restoreInput" type="file" accept="application/json,.json" class="hidden" @change="restoreFile"/>
     </div>
   </div>
 
-  <div v-if="pendingDelete" class="fixed inset-0 z-50 grid place-items-center bg-gray-950/50 p-4 backdrop-blur-sm" @click.self="pendingDelete = null">
-    <div class="animate-pop-in w-full max-w-xs rounded-2xl border border-gray-200 bg-white p-5 text-center shadow-2xl dark:border-gray-800 dark:bg-gray-900">
-      <div class="mx-auto grid size-12 place-content-center rounded-2xl bg-red-50 text-2xl dark:bg-red-950/40">🗑️</div>
-      <h3 class="mt-3 text-base font-bold text-gray-900 dark:text-gray-100">Apagar perfil?</h3>
-      <p class="mt-1 text-sm leading-relaxed text-gray-500 dark:text-gray-400">
-        O perfil <strong class="text-gray-700 dark:text-gray-300">{{ pendingDelete.name }}</strong> e todos os registros dele serão removidos. Não dá para desfazer.
-      </p>
-      <div class="mt-4 grid grid-cols-2 gap-2">
-        <button @click="pendingDelete = null" class="h-10 cursor-pointer rounded-xl border border-gray-200 text-sm font-semibold text-gray-600 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800">Cancelar</button>
-        <button @click="removeUser" class="h-10 cursor-pointer rounded-xl bg-red-500 text-sm font-semibold text-white shadow-lg shadow-red-500/25 transition-colors hover:bg-red-600">Apagar</button>
+  <div v-if="pendingDelete" class="nf-modal" @click.self="pendingDelete = null">
+    <div class="nf-modal-card">
+      <span class="nf-modal-icon"><Icon name="trash-2" :size="20"/></span>
+      <h3>Apagar perfil?</h3>
+      <p>O perfil <b>{{ pendingDelete.name }}</b> e todos os registros dele serão removidos. Não dá para desfazer.</p>
+      <div class="nf-modal-actions">
+        <button type="button" @click="pendingDelete = null" class="nf-btn nf-btn-ghost">Cancelar</button>
+        <button type="button" @click="removeUser" class="nf-btn nf-btn-danger">Apagar</button>
       </div>
     </div>
   </div>
-</div>`,
+</div>
+`,
   };
 
   /* ══════════════════════ BOAS-VINDAS ══════════════════════ */
@@ -763,46 +890,34 @@
       return {
         features: [
           {
-            emoji: "🍽️",
+            icon: "utensils-crossed",
             title: "Refeições sem complicação",
             text: "Registre o que comeu em segundos e acompanhe calorias, proteínas, carboidratos e gorduras.",
-            tile: "bg-emerald-50 text-emerald-600 dark:bg-emerald-400/10 dark:text-emerald-300",
-            glow: "from-emerald-400/25 to-teal-400/0",
           },
           {
-            emoji: "💧",
+            icon: "droplet",
             title: "Metas no seu ritmo",
             text: "Acompanhe água, calorias e a nota do seu dia com um olhar simples e sem cobrança.",
-            tile: "bg-sky-50 text-sky-600 dark:bg-sky-400/10 dark:text-sky-300",
-            glow: "from-sky-400/20 to-cyan-400/0",
           },
           {
-            emoji: "📅",
+            icon: "calendar-days",
             title: "Semana planejada",
             text: "Monte o planejamento das refeições e transforme suas escolhas em lista de compras.",
-            tile: "bg-amber-50 text-amber-600 dark:bg-amber-400/10 dark:text-amber-300",
-            glow: "from-amber-400/20 to-orange-400/0",
           },
           {
-            emoji: "📈",
+            icon: "bar-chart-3",
             title: "Evolução que dá orgulho",
             text: "Veja gráficos de peso, ofensiva e conquistas para perceber cada passo que você já deu.",
-            tile: "bg-violet-50 text-violet-600 dark:bg-violet-400/10 dark:text-violet-300",
-            glow: "from-violet-400/20 to-fuchsia-400/0",
           },
           {
-            emoji: "🤖",
+            icon: "sparkles",
             title: "Assistente em prévia",
             text: "Receba ideias de refeições e respostas rápidas com a prévia da IA, sem sair do seu dia.",
-            tile: "bg-teal-50 text-teal-600 dark:bg-teal-400/10 dark:text-teal-300",
-            glow: "from-teal-400/20 to-emerald-400/0",
           },
           {
-            emoji: "🛟",
+            icon: "check-circle",
             title: "Seus dados, suas regras",
             text: "Tudo fica no seu aparelho. Baixe um backup em um clique e restaure quando precisar.",
-            tile: "bg-lime-50 text-lime-700 dark:bg-lime-400/10 dark:text-lime-300",
-            glow: "from-lime-400/20 to-emerald-400/0",
           },
         ],
       };
@@ -826,111 +941,83 @@
     methods: {
       finish() { Store.finishWelcome(); },
     },
-    template: `
-<main class="nf-welcome-scope relative min-h-[100dvh] overflow-hidden text-gray-900 dark:text-gray-100" :class="{ 'nf-welcome-ready': !bootSplash }" aria-labelledby="nf-welcome-title">
-  <!-- cenário: auroras lentas, grade pontilhada e alimentos flutuando -->
-  <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-    <div class="nf-welcome-aurora nf-welcome-aurora-a"></div>
-    <div class="nf-welcome-aurora nf-welcome-aurora-b"></div>
-    <div class="nf-welcome-grid absolute inset-0"></div>
-    <span class="nf-welcome-food nf-welcome-food-a">🥑</span>
-    <span class="nf-welcome-food nf-welcome-food-b">🍋</span>
+    template: `<main class="nf-wlc" aria-labelledby="nf-welcome-title">
+  <div class="nf-auth-ambient" aria-hidden="true">
+    <i class="a"></i><i class="b"></i><div class="nf-auth-grid"></div>
   </div>
 
-  <div class="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-6xl flex-col px-4 pb-8 pt-5 sm:px-6 sm:pt-7 lg:px-8">
-    <header class="nf-welcome-fade flex items-center justify-between gap-3" style="--nf-w-delay:.02s">
-      <div class="flex min-w-0 items-center gap-2.5">
-        <div data-nf-brand-target="welcome" class="grid size-11 shrink-0 place-content-center rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-2xl shadow-lg shadow-emerald-500/30">🥗</div>
-        <div class="min-w-0 leading-tight">
-          <p class="truncate text-sm font-extrabold tracking-tight">NutriFlow</p>
-          <p class="mt-0.5 truncate text-[9px] font-semibold uppercase tracking-[0.18em] text-gray-400 dark:text-gray-500">nutrição leve, todo dia</p>
-        </div>
+  <div class="nf-wlc-inner">
+    <header class="nf-wlc-head nf-rise">
+      <div class="nf-brand">
+        <span class="nf-brand-mark nf-brand-mark--lg">N</span>
+        <span>
+          <span class="nf-brand-name">NutriFlow</span>
+          <span class="nf-brand-sub">nutrição leve, todo dia</span>
+        </span>
       </div>
-      <button type="button" @click="finish" class="shrink-0 cursor-pointer rounded-full border border-gray-200/80 bg-white/65 px-3.5 py-2 text-[11px] font-semibold text-gray-500 shadow-sm backdrop-blur transition-colors hover:border-emerald-300 hover:text-emerald-700 dark:border-white/10 dark:bg-white/5 dark:text-gray-400 dark:hover:border-emerald-500/40 dark:hover:text-emerald-300" aria-label="Pular boas-vindas e ir para o app">
-        Pular <span aria-hidden="true">→</span>
+      <button type="button" @click="finish" class="nf-btn nf-btn-ghost nf-btn-sm">
+        Pular <Icon name="arrow-right" :size="13"/>
       </button>
     </header>
 
-    <div class="grid flex-1 items-center gap-8 py-7 sm:py-10 lg:grid-cols-[minmax(0,.92fr)_minmax(0,1.08fr)] lg:gap-12 lg:py-8">
-      <section class="min-w-0">
-        <div class="nf-welcome-rise nf-welcome-emblem relative mx-auto mb-6 grid size-40 place-items-center sm:size-44 lg:mx-0" style="--nf-w-delay:.12s" aria-hidden="true">
-          <span class="nf-welcome-halo"></span>
-          <span class="nf-welcome-orbit nf-welcome-orbit-a"></span>
-          <span class="nf-welcome-orbit nf-welcome-orbit-b"></span>
-          <span class="nf-welcome-spark nf-welcome-spark-a">✦</span>
-          <span class="nf-welcome-spark nf-welcome-spark-b">✧</span>
-          <div class="nf-welcome-avatar grid size-28 place-content-center rounded-[2rem] border border-white/90 bg-gradient-to-br from-white via-emerald-50 to-teal-50 text-6xl sm:size-32 sm:text-7xl dark:border-white/15 dark:from-gray-900 dark:via-emerald-950 dark:to-gray-950">{{ avatar }}</div>
-          <span class="nf-welcome-floaty nf-welcome-floaty-a hidden sm:inline-flex"><span aria-hidden="true">🔥</span> no seu ritmo</span>
-          <span class="nf-welcome-floaty nf-welcome-floaty-b hidden sm:inline-flex"><span aria-hidden="true">💧</span> hidratação</span>
+    <div class="nf-wlc-grid">
+      <section class="nf-wlc-hero">
+        <div class="nf-wlc-emblem nf-rise" style="--nf-delay:.08s" aria-hidden="true">
+          <span class="nf-wlc-ring nf-wlc-ring-a"></span>
+          <span class="nf-wlc-ring nf-wlc-ring-b"></span>
+          <div class="nf-wlc-avatar">{{ avatar }}</div>
+          <span class="nf-wlc-spark nf-wlc-spark-a">✦</span>
+          <span class="nf-wlc-spark nf-wlc-spark-b">✧</span>
         </div>
 
-        <div class="text-center lg:text-left">
-          <span class="nf-welcome-rise inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50/85 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.17em] text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-400/10 dark:text-emerald-300" style="--nf-w-delay:.2s">
-            <Icon name="check" :size="12"/> perfil criado
-          </span>
-          <h1 id="nf-welcome-title" class="nf-welcome-rise mt-4 break-words text-[2.15rem] font-black leading-[1.02] tracking-[-0.045em] sm:text-5xl lg:text-[3.35rem]" style="--nf-w-delay:.28s">
-            Que bom ter você aqui, <span class="text-gradient">{{ displayName }}</span>.
-          </h1>
-          <p class="nf-welcome-rise mx-auto mt-4 max-w-md text-sm leading-relaxed text-gray-600 sm:text-[15px] lg:mx-0 dark:text-gray-300" style="--nf-w-delay:.36s">
-            Você não precisa mudar tudo de uma vez. O NutriFlow organiza o essencial para você comer melhor, com mais leveza — <strong class="font-bold text-gray-800 dark:text-gray-100">um dia de cada vez.</strong>
-          </p>
+        <span class="nf-badge nf-rise" style="--nf-delay:.16s"><Icon name="check" :size="11"/> perfil criado</span>
+        <h1 id="nf-welcome-title" class="nf-wlc-title nf-rise" style="--nf-delay:.22s">Que bom ter você aqui, <em>{{ displayName }}.</em></h1>
+        <p class="nf-wlc-lead nf-rise" style="--nf-delay:.3s">Você não precisa mudar tudo de uma vez. O NutriFlow organiza o essencial para você comer melhor, com mais leveza — <b>um dia de cada vez.</b></p>
 
-          <div class="nf-welcome-rise mt-5 flex flex-wrap justify-center gap-2 lg:justify-start" style="--nf-w-delay:.44s">
-            <span v-if="calorieGoalText" class="inline-flex items-center gap-1.5 rounded-full border border-gray-200/80 bg-white/70 px-3 py-1.5 text-[11px] font-semibold text-gray-600 shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/5 dark:text-gray-300">
-              <span aria-hidden="true">🎯</span> <strong class="font-extrabold text-gray-800 dark:text-gray-100">{{ calorieGoalText }}</strong> kcal por dia
-            </span>
-            <span v-if="waterGoalText" class="inline-flex items-center gap-1.5 rounded-full border border-gray-200/80 bg-white/70 px-3 py-1.5 text-[11px] font-semibold text-gray-600 shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/5 dark:text-gray-300">
-              <span aria-hidden="true">💧</span> <strong class="font-extrabold text-gray-800 dark:text-gray-100">{{ waterGoalText }}</strong> copos por dia
-            </span>
-            <span class="inline-flex items-center gap-1.5 rounded-full border border-gray-200/80 bg-white/70 px-3 py-1.5 text-[11px] font-semibold text-gray-600 shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/5 dark:text-gray-300">
-              <span aria-hidden="true">🌱</span> no seu tempo
-            </span>
-          </div>
-
-          <p class="nf-welcome-rise mx-auto mt-6 max-w-sm text-xs italic leading-relaxed text-gray-500 lg:mx-0 dark:text-gray-400" style="--nf-w-delay:.52s">
-            “Pequenas escolhas, repetidas com carinho, viram grandes mudanças.”
-          </p>
+        <div class="nf-wlc-goals nf-rise" style="--nf-delay:.38s">
+          <span v-if="calorieGoalText"><Icon name="flame" :size="13"/> <b>{{ calorieGoalText }}</b> kcal por dia</span>
+          <span v-if="waterGoalText"><Icon name="droplet" :size="13"/> <b>{{ waterGoalText }}</b> copos por dia</span>
+          <span><Icon name="leaf" :size="13"/> no seu tempo</span>
         </div>
+
+        <p class="nf-wlc-quote nf-rise" style="--nf-delay:.46s">“Pequenas escolhas, repetidas com carinho, viram grandes mudanças.”</p>
       </section>
 
-      <section class="min-w-0" aria-labelledby="nf-welcome-features-title">
-        <div class="nf-welcome-rise mb-3 flex items-end justify-between gap-3" style="--nf-w-delay:.3s">
+      <section class="nf-wlc-features" aria-labelledby="nf-welcome-features-title">
+        <div class="nf-wlc-features-head nf-rise" style="--nf-delay:.28s">
           <div>
-            <p class="text-[9px] font-extrabold uppercase tracking-[0.24em] text-gray-400 dark:text-gray-500">dentro do app</p>
-            <h2 id="nf-welcome-features-title" class="mt-1 text-lg font-bold tracking-tight sm:text-xl">O que espera por você</h2>
+            <span class="nf-eyebrow">Dentro do app</span>
+            <h2 id="nf-welcome-features-title">O que espera por você</h2>
           </div>
-          <span class="hidden shrink-0 rounded-full border border-gray-200/80 bg-white/65 px-3 py-1 text-[10px] font-semibold text-gray-500 shadow-sm backdrop-blur sm:inline-flex dark:border-white/10 dark:bg-white/5 dark:text-gray-400">tudo em um só lugar</span>
+          <span class="nf-label">tudo em um só lugar</span>
         </div>
 
-        <div class="grid gap-3 sm:grid-cols-2">
-          <article v-for="(f, i) in features" :key="f.title" class="nf-welcome-card group relative overflow-hidden rounded-2xl border border-gray-200/80 bg-white/75 p-4 shadow-sm backdrop-blur-sm transition duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-lg dark:border-white/10 dark:bg-white/5 dark:hover:border-emerald-500/40" :style="{ '--nf-w-delay': (0.4 + i * 0.065) + 's' }">
-            <span class="pointer-events-none absolute -right-6 -top-6 size-20 rounded-full bg-gradient-to-br opacity-60 blur-2xl transition-opacity duration-500 group-hover:opacity-100" :class="f.glow" aria-hidden="true"></span>
-            <div class="relative flex items-start gap-3">
-              <span class="grid size-9 shrink-0 place-content-center rounded-xl text-lg" :class="f.tile" aria-hidden="true">{{ f.emoji }}</span>
-              <div class="min-w-0">
-                <h3 class="text-[13px] font-extrabold leading-snug tracking-tight">{{ f.title }}</h3>
-                <p class="mt-1 text-xs leading-relaxed text-gray-500 dark:text-gray-400">{{ f.text }}</p>
-              </div>
+        <div class="nf-wlc-cards nf-stagger">
+          <article v-for="f in features" :key="f.title" class="nf-wlc-card">
+            <span class="nf-wlc-card-icon"><Icon :name="f.icon" :size="16"/></span>
+            <div>
+              <h3>{{ f.title }}</h3>
+              <p>{{ f.text }}</p>
             </div>
           </article>
         </div>
       </section>
     </div>
 
-    <footer class="nf-welcome-rise mt-auto flex flex-col gap-4 border-t border-gray-200/70 pt-5 sm:flex-row sm:items-center sm:justify-between dark:border-white/10" style="--nf-w-delay:.86s">
-      <div class="flex items-center justify-center gap-3 text-center sm:justify-start sm:text-left">
-        <span class="hidden size-10 shrink-0 place-content-center rounded-2xl bg-emerald-50 text-xl sm:grid dark:bg-emerald-400/10" aria-hidden="true">🌱</span>
+    <footer class="nf-wlc-foot nf-rise" style="--nf-delay:.72s">
+      <div class="nf-wlc-foot-copy">
+        <span class="nf-brand-mark">N</span>
         <div>
-          <p class="text-sm font-bold">Tudo pronto para começar.</p>
-          <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">Um dia de cada vez — no seu tempo.</p>
+          <b>Tudo pronto para começar.</b>
+          <small>Um dia de cada vez — no seu tempo.</small>
         </div>
       </div>
-      <button type="button" @click="finish" class="nf-welcome-cta inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-6 text-sm font-extrabold tracking-wide text-white shadow-lg shadow-emerald-500/25 transition-all hover:bg-emerald-600 hover:shadow-emerald-500/40 active:scale-[.98] sm:w-auto">
-        Começar minha jornada
-        <Icon name="chevron-right" :size="17"/>
+      <button type="button" @click="finish" class="nf-btn nf-btn-primary nf-btn-lg nf-wlc-cta">
+        Começar minha jornada <Icon name="arrow-right" :size="16"/>
       </button>
     </footer>
   </div>
-</main>`,
+</main>
+`,
   };
 })();
