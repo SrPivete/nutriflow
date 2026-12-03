@@ -1,0 +1,55 @@
+NutriFlow - pacote de review e continuidade
+Gerado em: 23/10/2026
+Arquivo: NutriFlow-luana1-2026-10-23.zip
+
+Arquivos: 46
+Tamanho descompactado: 5294248 bytes
+
+PATH                                                                                BYTES
+------------------------------------------------------------------------------ ----------
+COMECE-AQUI.md                                                                       5071
+CONTEXTO-E-PROMPTS.md                                                               31184
+MANIFEST.txt                                                                         4479
+README.md                                                                            9402
+_handoff/PROMPT-REVIEW.md                                                            4318
+_handoff/SESSAO-ATUAL.md                                                             9435
+_handoff/VALIDACAO.md                                                                4943
+_handoff/validacao/LEIA-ME.md                                                        1320
+_handoff/validacao/block1-onboarding-mobile.png                                    171632
+_handoff/validacao/block1-settings-data-mobile.png                                  84342
+_handoff/validacao/final-dashboard.png                                             265354
+_handoff/validacao/final-profiles.png                                              294524
+_handoff/validacao/final-signup-mobile.png                                         141947
+_handoff/validacao/flight-onboarding.png                                           249431
+_handoff/validacao/flight-user.png                                                  19288
+_handoff/validacao/mobile-topbar-logo.png                                           10474
+_handoff/validacao/onboarding-splash.png                                           365322
+_handoff/validacao/splash.png                                                      337903
+_handoff/validacao/welcome-desktop-dark.png                                        410362
+_handoff/validacao/welcome-desktop-light.png                                       420083
+_handoff/validacao/welcome-mobile-dark.png                                         264612
+_handoff/validacao/welcome-mobile-light.png                                        259305
+apple-touch-icon.png                                                                18848
+assets/fonts/inter-latin-wght-normal.woff2                                          48256
+delete-after-delete-last.png                                                       145564
+delete-after-delete-one.png                                                        190247
+delete-modal.png                                                                    59668
+icon-192.png                                                                        20198
+icon-512.png                                                                        62095
+icon-maskable-512.png                                                               47365
+icon.svg                                                                              416
+index.html                                                                          54424
+js/app.js                                                                           58175
+js/data.js                                                                          23459
+js/icons.js                                                                          6135
+js/pages-a.js                                                                       58151
+js/pages-b.js                                                                       61129
+js/pages-c.js                                                                       24422
+js/store.js                                                                         40066
+js/vendor/tailwindcss.js                                                           451131
+js/vendor/vue.global.prod.js                                                       157924
+manifest.webmanifest                                                                  824
+reveal-delete-after-delete-last.png                                                145198
+reveal-delete-after-delete-one.png                                                 190040
+reveal-delete-modal.png                                                             63831
+sw.js                                                                                1951

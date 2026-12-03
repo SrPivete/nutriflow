@@ -1,0 +1,20 @@
+# Versão alternativa de desenvolvimento (publicada na branch nocturne-dev)
+/nocturne/
+
+# Backups locais
+/bak/
+/bakdef/
+/bakdef2/
+/bakdef3/
+
+# Instaladores e documentos pessoais fora do app
+platform-tools-latest-windows.zip
+SO.png
+SO1.pdf
+SO2.pdf
+SO3.pdf
+SO4.pdf
+
+# Prints de apoio antigos (não fazem parte do app)
+/delete-*.png
+/reveal-*.png
