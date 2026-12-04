@@ -12,11 +12,11 @@
     { id: "dashboard", label: "Início", short: "Início", icon: "home" },
     { id: "meals", label: "Refeições", short: "Refeições", icon: "utensils-crossed" },
     { id: "recipes", label: "Receitas", short: "Receitas", icon: "chef-hat" },
-    { id: "assistant", label: "Assistente IA", short: "IA", icon: "sparkles" },
     { id: "planner", label: "Planejamento", short: "Plano", icon: "calendar-days" },
     { id: "shopping", label: "Compras", short: "Compras", icon: "shopping-cart" },
     { id: "stats", label: "Evolução", short: "Evolução", icon: "bar-chart-3" },
     { id: "settings", label: "Ajustes", short: "Ajustes", icon: "settings" },
+    { id: "assistant", label: "Assistente IA", short: "IA", icon: "sparkles" },
   ];
 
   /* ── Componente de ícone (SVG de verdade, via render function) ──
@@ -66,7 +66,7 @@
       isDark() { return Store.state.settings.theme === 'dark'; },
     },
     template: `
-<nav class="nf-sidebar sticky top-0 hidden h-screen shrink-0 flex-col border-r border-gray-200 bg-white/80 p-3 shadow-sm backdrop-blur transition-all duration-300 md:flex dark:border-gray-800 dark:bg-gray-900/80" :class="open ? 'w-64' : 'w-[76px]'">
+<nav class="nf-sidebar sticky top-0 hidden h-screen shrink-0 flex-col border-r border-gray-200 bg-white/80 p-3 shadow-sm backdrop-blur transition-[width] duration-300 md:flex dark:border-gray-800 dark:bg-gray-900/80" :class="open ? 'w-64' : 'w-[76px]'">
   <button @click="S.state.page = 'dashboard'" :title="open ? 'Ir para o Início' : 'NutriFlow — Ir para o Início'" class="mb-6 flex w-full cursor-pointer items-center gap-3 rounded-xl border-b border-gray-200 p-2 pb-4 text-left transition-colors hover:bg-gray-100/70 dark:border-gray-800 dark:hover:bg-gray-800/70" :class="!open && 'justify-center'">
     <div data-nf-brand-target="sidebar" class="grid size-11 shrink-0 place-content-center rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-2xl shadow-lg shadow-emerald-500/40 transition-transform hover:animate-wiggle">🥗</div>
     <span v-if="open" class="min-w-0">
@@ -76,10 +76,10 @@
   </button>
 
   <div class="space-y-1">
-    <button v-for="item in NAV" :key="item.id" @click="S.state.page = item.id" :title="item.label" :aria-label="item.label" :aria-current="page === item.id ? 'page' : undefined" class="nf-nav-item relative flex h-11 w-full cursor-pointer items-center rounded-xl transition-all duration-200" :class="item.id === 'assistant' ? (page === item.id ? 'nf-ia-side nf-ia-side-on' : 'nf-ia-side') : (page === item.id ? 'bg-gradient-to-r from-emerald-500/15 to-teal-500/5 text-emerald-700 shadow-sm dark:from-emerald-400/20 dark:to-teal-400/5 dark:text-emerald-300' : 'text-gray-600 hover:bg-gray-100/70 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800/70 dark:hover:text-gray-200')">
-      <div class="grid h-full w-12 place-content-center transition-transform" :class="page === item.id ? 'scale-110' : ''"><Icon :name="item.icon" :size="item.id === 'assistant' ? 18 : 16"/></div>
-      <span v-if="open" class="text-sm" :class="item.id === 'assistant' ? 'font-semibold' : 'font-medium'">{{ item.label }}</span>
-      <span v-if="page === item.id" class="absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full" :class="item.id === 'assistant' ? 'bg-lime-300 dark:bg-emerald-900' : 'bg-gradient-to-b from-emerald-400 to-emerald-600 shadow shadow-emerald-500/50'"></span>
+    <button v-for="item in NAV" :key="item.id" @click="S.state.page = item.id" :title="item.label" :aria-label="item.label" :aria-current="page === item.id ? 'page' : undefined" class="nf-nav-item relative flex h-11 w-full cursor-pointer items-center rounded-xl transition-all duration-200" :class="page === item.id ? 'bg-gradient-to-r from-emerald-500/15 to-teal-500/5 text-emerald-700 shadow-sm dark:from-emerald-400/20 dark:to-teal-400/5 dark:text-emerald-300' : 'text-gray-600 hover:bg-gray-100/70 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800/70 dark:hover:text-gray-200'">
+      <div class="grid h-full w-12 place-content-center transition-transform" :class="page === item.id ? 'scale-110' : ''"><Icon :name="item.icon" :size="16"/></div>
+      <span v-if="open" class="text-sm font-medium">{{ item.label }}</span>
+      <span v-if="page === item.id" class="absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-gradient-to-b from-emerald-400 to-emerald-600 shadow shadow-emerald-500/50"></span>
     </button>
   </div>
 
@@ -179,14 +179,31 @@
       },
       closeSearch() {
         this.searchOpen = false;
+        this.$nextTick(() => {
+          if (this.$refs.searchBtn) this.$refs.searchBtn.focus();
+        });
       },
       goToPage(id) {
         this.searchOpen = false;
         Store.state.page = id;
+        this.$nextTick(() => {
+          if (this.$refs.searchBtn) this.$refs.searchBtn.focus();
+        });
       },
       addFromSearch(f) {
         const ok = Store.quickAddFood(f.id);
-        if (ok) this.searchOpen = false;
+        if (ok) {
+          this.searchOpen = false;
+          this.$nextTick(() => {
+            if (this.$refs.searchBtn) this.$refs.searchBtn.focus();
+          });
+        }
+      },
+      closeBell() {
+        Store.state.bellOpen = false;
+        this.$nextTick(() => {
+          if (this.$refs.bellBtn) this.$refs.bellBtn.focus();
+        });
       },
       enterSearch() {
         const r = this.searchResults;
@@ -200,7 +217,7 @@
     <!-- No celular a barra inferior já mostra a seção ativa. O topo fica
          com a marca, que também é o alvo do voo da splash. O título da
          página continua no tablet/desktop, onde a sidebar está visível. -->
-    <button type="button" @click="S.state.page = 'dashboard'" data-nf-brand-target="topbar" class="grid size-10 shrink-0 cursor-pointer place-content-center rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-xl shadow-lg shadow-emerald-500/30 transition-transform hover:scale-105 active:scale-95 md:hidden" aria-label="Ir para o Início" title="NutriFlow — Início">🥗</button>
+    <button type="button" @click="S.state.page = 'dashboard'" data-nf-brand-target="topbar" class="grid size-10 shrink-0 cursor-pointer place-content-center rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-xl shadow-lg shadow-emerald-500/30 transition-transform active:scale-95 md:hidden" aria-label="Ir para o Início" title="NutriFlow — Início">🥗</button>
     <h1 :key="title" class="nf-page-title hidden animate-fade-up text-lg font-bold text-gray-900 md:block md:text-xl dark:text-gray-100">{{ title }}</h1>
     <div v-if="kcalChip !== null" class="hidden items-center gap-2 lg:flex">
       <button @click="S.pulseCard('kcal')" title="Ver card de Calorias no Início" class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-gray-200 bg-gray-50 px-3 text-xs font-medium text-gray-600 transition-colors hover:border-emerald-400 hover:text-emerald-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:border-emerald-600 dark:hover:text-emerald-300">🔥 {{ kcalChip }} kcal restantes</button>
@@ -210,27 +227,27 @@
   <div class="flex items-center gap-2">
     <!-- Busca universal: comida de um toque a partir de qualquer tela -->
     <div class="relative">
-      <button @click="toggleSearch" aria-label="Buscar comidas e telas" title="Buscar comidas e telas" class="inline-flex h-10 w-10 cursor-pointer items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white text-gray-700 transition-all hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800">
+      <button ref="searchBtn" @click="toggleSearch" aria-label="Buscar comidas e telas" title="Buscar comidas e telas" class="inline-flex h-10 w-10 cursor-pointer items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white text-gray-700 transition-all hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800">
         <Icon name="search" :size="16"/>
       </button>
       <template v-if="searchOpen">
         <div class="fixed inset-0 z-10 bg-gray-950/40" @click="closeSearch"></div>
-        <div class="fixed inset-x-3 top-16 z-20 animate-pop-in rounded-2xl border border-gray-200 bg-white p-3 shadow-xl sm:absolute sm:right-0 sm:inset-x-auto sm:top-full sm:mt-2 sm:w-[min(93vw,410px)] dark:border-gray-800 dark:bg-gray-900">
+        <div @keydown.esc="closeSearch" class="fixed inset-x-3 top-16 z-20 animate-pop-in rounded-2xl border border-gray-200 bg-white p-3 shadow-xl sm:absolute sm:right-0 sm:inset-x-auto sm:top-full sm:mt-2 sm:w-[min(93vw,410px)] dark:border-gray-800 dark:bg-gray-900">
           <div class="flex items-center gap-2 rounded-xl bg-gray-100 px-3 dark:bg-gray-800">
             <span class="text-gray-400"><Icon name="search" :size="14"/></span>
-            <input ref="searchInput" v-model="searchTerm" @keydown.esc="closeSearch" @keydown.enter="enterSearch" type="text" placeholder="banana, ovo, receitas, ajustes…" autocomplete="off" spellcheck="false" class="h-10 w-full bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-400 dark:text-gray-100">
+            <input ref="searchInput" v-model="searchTerm" @keydown.esc="closeSearch" @keydown.enter.prevent="enterSearch" type="text" aria-label="Buscar comidas e telas" placeholder="banana, ovo, receitas, ajustes…" autocomplete="off" spellcheck="false" class="h-10 w-full bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-400 dark:text-gray-100">
             <button @click="closeSearch" class="cursor-pointer text-gray-400 transition-colors hover:text-gray-600 dark:hover:text-gray-200" aria-label="Fechar busca">
               <Icon name="x" :size="16"/>
             </button>
           </div>
           <div class="mt-2 max-h-72 overflow-y-auto">
             <template v-if="!searchTerm.trim()">
-              <p class="px-1 pb-1 text-[10px] font-semibold uppercase tracking-wider text-gray-400">Sugeridos agora</p>
+              <p class="px-1 pb-1 text-[10px] font-semibold text-gray-500 dark:text-gray-400">Sugeridos agora</p>
               <button v-for="f in quickFoods" :key="f.id" @click="addFromSearch(f)" class="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2 py-2 text-left transition-colors hover:bg-gray-100 dark:hover:bg-gray-800">
                 <span class="text-lg">{{ f.emoji }}</span>
                 <span class="min-w-0 flex-1">
                   <span class="block truncate text-sm font-medium text-gray-900 dark:text-gray-100">{{ f.name }}</span>
-                  <span class="block text-xs text-gray-400 dark:text-gray-500">{{ f.kcal }} kcal · {{ f.portion }}</span>
+                  <span class="block text-xs text-gray-600 dark:text-gray-400">{{ f.kcal }} kcal · {{ f.portion }}</span>
                 </span>
                 <span class="grid size-7 shrink-0 place-content-center rounded-lg bg-emerald-500 text-white shadow-sm transition-all hover:bg-emerald-600 active:scale-90"><Icon name="plus" :size="14"/></span>
               </button>
@@ -238,26 +255,26 @@
             </template>
             <template v-else>
               <template v-if="searchResults.pages.length">
-                <p class="px-1 pb-1 text-[10px] font-semibold uppercase tracking-wider text-gray-400">Telas</p>
+                <p class="px-1 pb-1 text-[10px] font-semibold text-gray-500 dark:text-gray-400">Telas</p>
                 <button v-for="p in searchResults.pages" :key="p.id" @click="goToPage(p.id)" class="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2 py-2 text-left transition-colors hover:bg-gray-100 dark:hover:bg-gray-800">
                   <span class="grid size-8 shrink-0 place-content-center rounded-lg bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-300"><Icon :name="p.icon" :size="14"/></span>
                   <span class="truncate text-sm font-medium text-gray-900 dark:text-gray-100">{{ p.label }}</span>
                 </button>
               </template>
               <template v-if="searchResults.foods.length">
-                <p class="px-1 pb-1 pt-1 text-[10px] font-semibold uppercase tracking-wider text-gray-400">Comidas — toque para registrar na refeição atual</p>
+                <p class="px-1 pb-1 pt-1 text-[10px] font-semibold text-gray-500 dark:text-gray-400">Comidas — toque para registrar na refeição atual</p>
                 <button v-for="f in searchResults.foods" :key="f.id" @click="addFromSearch(f)" class="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2 py-2 text-left transition-colors hover:bg-gray-100 dark:hover:bg-gray-800">
                   <span class="text-lg">{{ f.emoji }}</span>
                   <span class="min-w-0 flex-1">
                     <span class="block truncate text-sm font-medium text-gray-900 dark:text-gray-100">{{ f.name }}</span>
-                    <span class="block text-xs text-gray-400 dark:text-gray-500">{{ f.kcal }} kcal · {{ f.portion }}</span>
+                    <span class="block text-xs text-gray-600 dark:text-gray-400">{{ f.kcal }} kcal · {{ f.portion }}</span>
                   </span>
                   <span class="grid size-7 shrink-0 place-content-center rounded-lg bg-emerald-500 text-white shadow-sm transition-all hover:bg-emerald-600 active:scale-90"><Icon name="plus" :size="14"/></span>
                 </button>
               </template>
               <div v-if="!searchResults.pages.length && !searchResults.foods.length" class="px-2 py-6 text-center">
                 <p class="text-sm text-gray-500 dark:text-gray-400">Nada encontrado para “{{ searchTerm }}”</p>
-                <p class="mt-1 text-xs text-gray-400 dark:text-gray-500">tente “banana”, “ovo”, “receitas”…</p>
+                <p class="mt-1 text-xs text-gray-600 dark:text-gray-400">tente “banana”, “ovo”, “receitas”…</p>
               </div>
             </template>
           </div>
@@ -265,23 +282,23 @@
       </template>
     </div>
 
-    <div class="relative">
-      <button @click="S.state.bellOpen = !S.state.bellOpen" aria-label="Notificações" class="relative inline-flex h-10 w-10 cursor-pointer items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white text-gray-700 transition-all hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800">
+    <div class="relative" @keydown.esc="closeBell">
+      <button ref="bellBtn" @click="S.state.bellOpen = !S.state.bellOpen" aria-label="Notificações" class="relative inline-flex h-10 w-10 cursor-pointer items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white text-gray-700 transition-all hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800">
         <Icon name="bell" :size="16"/>
         <span v-if="!settings.notificationsEnabled" class="absolute -right-0.5 -top-0.5 size-2.5 rounded-full bg-amber-400"></span>
       </button>
       <template v-if="bellOpen">
-        <div class="fixed inset-0 z-10" @click="S.state.bellOpen = false"></div>
+        <div class="fixed inset-0 z-10" @click="closeBell"></div>
         <div class="absolute right-0 z-20 mt-2 w-72 animate-pop-in rounded-2xl border border-gray-200 bg-white p-4 shadow-lg dark:border-gray-800 dark:bg-gray-900">
           <div class="mb-3 flex items-center justify-between">
             <span class="text-sm font-semibold text-gray-900 dark:text-gray-100">Lembretes</span>
-            <button @click="S.state.bellOpen = false" class="cursor-pointer text-gray-400 hover:text-gray-600 dark:hover:text-gray-200" aria-label="Fechar">
+            <button @click="closeBell" class="cursor-pointer text-gray-400 hover:text-gray-600 dark:hover:text-gray-200" aria-label="Fechar">
               <Icon name="x" :size="16"/>
             </button>
           </div>
           <p class="mb-1 text-sm text-gray-600 dark:text-gray-400">Próximo lembrete: <span class="font-semibold text-emerald-600 dark:text-emerald-400">{{ next || "—" }}</span></p>
-          <p class="mb-3 text-xs text-gray-500 dark:text-gray-500">{{ settings.reminderTimes.join(" · ") }}</p>
-          <button v-if="perm !== 'granted' && perm !== 'unsupported'" @click="enableNotifs" class="mb-2 inline-flex h-8 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-500 px-3 text-xs font-medium text-white shadow-sm transition-all hover:bg-emerald-600">🔔 Ativar notificações</button>
+          <p class="mb-3 text-xs text-gray-600 dark:text-gray-400">{{ settings.reminderTimes.join(" · ") }}</p>
+          <button v-if="perm !== 'granted' && perm !== 'unsupported'" @click="enableNotifs" class="mb-2 inline-flex h-8 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-500 px-3 text-xs font-medium text-white shadow-sm transition-all hover:bg-emerald-600">Ativar notificações</button>
           <button @click="goSettings" class="inline-flex h-8 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-3 text-xs font-medium text-gray-700 transition-all hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800">Configurar</button>
         </div>
       </template>
@@ -308,20 +325,12 @@
     },
     template: `
 <nav class="nf-mobile-nav fixed bottom-0 left-0 right-0 z-30 flex border-t border-gray-200 bg-white/95 px-1 backdrop-blur md:hidden dark:border-gray-800 dark:bg-gray-950/95">
-  <button v-for="item in items" :key="item.id" @click="S.state.page = item.id" :aria-label="item.label" :aria-current="page === item.id ? 'page' : undefined" class="relative flex flex-1 cursor-pointer flex-col items-center gap-0.5 py-2.5 text-[9px] font-medium" :class="item.id === 'assistant' ? 'nf-ia-tab' : (page === item.id ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-500 dark:text-gray-400')">
-    <span v-if="page === item.id && item.id !== 'assistant'" class="absolute -top-px left-1/2 h-0.5 w-8 -translate-x-1/2 rounded-full bg-gradient-to-r from-emerald-400 to-emerald-600"></span>
-    <template v-if="item.id === 'assistant'">
-      <span class="nf-ia-chip" :class="page === item.id ? 'nf-ia-chip-on' : ''">
-        <Icon :name="item.icon" :size="21"/>
-        <span class="nf-ia-label">{{ item.short }}</span>
-      </span>
-    </template>
-    <template v-else>
-      <span class="transition-transform duration-200" :class="page === item.id ? '-translate-y-0.5 scale-110' : ''">
-        <Icon :name="item.icon" :size="20"/>
-      </span>
-      {{ item.short }}
-    </template>
+  <button v-for="item in items" :key="item.id" @click="S.state.page = item.id" :aria-label="item.label" :aria-current="page === item.id ? 'page' : undefined" class="relative flex flex-1 cursor-pointer flex-col items-center gap-0.5 py-2.5 text-[9px] font-medium" :class="page === item.id ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-500 dark:text-gray-400'">
+    <span v-if="page === item.id" class="absolute -top-px left-1/2 h-0.5 w-8 -translate-x-1/2 rounded-full bg-gradient-to-r from-emerald-400 to-emerald-600"></span>
+    <span class="transition-transform duration-200" :class="page === item.id ? '-translate-y-0.5' : ''">
+      <Icon :name="item.icon" :size="20"/>
+    </span>
+    {{ item.short }}
   </button>
 </nav>`,
   };
