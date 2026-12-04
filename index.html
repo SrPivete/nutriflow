@@ -144,7 +144,7 @@
         /* â”€â”€ Text Colors (Light Mode) â”€â”€ */
         --nf-text-primary:   #1c2b24;      /* Tinta verde-preta */
         --nf-text-secondary: #43554c;      /* Body text */
-        --nf-text-muted:     #7a8a81;      /* Labels, captions */
+        --nf-text-muted:     #5e6e64;      /* Labels, captions (>=4.5:1 no papel) */
         --nf-text-inverse:   #ffffff;      /* On dark surfaces */
 
         /* â”€â”€ Border & Divider (Light Mode) â”€â”€ */
@@ -624,21 +624,6 @@
       .nf-nav-item .ia-indicator {
         background: linear-gradient(180deg, #d9f99d, #84cc16);
       }
-      .nf-ia-side {
-        color: var(--nf-text-secondary);
-      }
-      .nf-ia-side:hover {
-        background-color: var(--nf-bg-hover);
-        color: var(--nf-text-primary);
-      }
-      .nf-ia-side.nf-ia-side-on {
-        background: linear-gradient(90deg, var(--nf-green-900) 0%, var(--nf-green-800) 100%);
-        color: var(--nf-green-200);
-        font-weight: var(--nf-font-semibold);
-      }
-      .nf-ia-side .ia-indicator {
-        background: linear-gradient(180deg, #d9f99d, #84cc16);
-      }
 
       /* â”€â”€ Topbar Styles â”€â”€ */
       .nf-topbar {
@@ -673,7 +658,7 @@
         background-color: var(--nf-bg-tertiary);
         border-radius: var(--nf-radius-full);
         border: 1px solid var(--nf-border-light);
-        transition: all var(--nf-transition-fast);
+        transition: color var(--nf-transition-fast), background-color var(--nf-transition-fast), border-color var(--nf-transition-fast), box-shadow var(--nf-transition-fast);
       }
       .nf-topstat:hover {
         background-color: var(--nf-green-50);
@@ -727,8 +712,6 @@
       .nf-search-label {
         font-size: var(--nf-text-xs);
         font-weight: var(--nf-font-semibold);
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
         color: var(--nf-text-muted);
         padding: var(--nf-space-2) var(--nf-space-3);
       }
@@ -794,7 +777,7 @@
         background: transparent;
         border: none;
         border-radius: var(--nf-radius-lg);
-        transition: all var(--nf-transition-fast);
+        transition: color var(--nf-transition-fast);
       }
       .nf-mobile-item:hover { color: var(--nf-text-primary); }
       .nf-mobile-item.is-active {
@@ -809,106 +792,6 @@
       }
       .nf-mobile-icon { font-size: 1.25rem; }
       .nf-mobile-label { font-size: var(--nf-text-xs); font-weight: var(--nf-font-medium); }
-
-      /* â”€â”€ IA Chip Mobile â”€â”€ */
-      .nf-ia-chip {
-        position: relative;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 2px;
-        width: calc(100% - 4px);
-        min-width: 36px;
-        max-width: 48px;
-        min-height: 45px;
-        padding: 6px 4px 4px;
-        overflow: hidden;
-        border: 1px solid rgba(110, 231, 183, 0.55);
-        border-radius: 14px;
-        color: #f8fafc;
-        background:
-          radial-gradient(130% 110% at 18% 0%, rgba(163, 230, 53, 0.24), transparent 47%),
-          linear-gradient(155deg, #0f172a 0%, #052e23 58%, #064e3b 100%);
-        box-shadow:
-          0 0 0 1px rgba(2, 6, 23, 0.14),
-          0 8px 20px -9px rgba(16, 185, 129, 0.62),
-          inset 0 1px 0 rgba(255, 255, 255, 0.18);
-        transform: translateY(-6px);
-        transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
-                    box-shadow 0.22s ease, filter 0.22s ease;
-        line-height: 1;
-      }
-      .nf-ia-chip::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        pointer-events: none;
-        background: linear-gradient(125deg, rgba(255, 255, 255, 0.18), transparent 38%);
-      }
-      .nf-ia-chip svg {
-        position: relative;
-        z-index: 1;
-        color: #d9f99d;
-        filter: drop-shadow(0 0 5px rgba(190, 242, 100, 0.5));
-      }
-      .nf-ia-label {
-        position: relative;
-        z-index: 1;
-        font-size: 9px;
-        font-weight: 800;
-        line-height: 1;
-        letter-spacing: 0.08em;
-      }
-      .nf-ia-tab:hover .nf-ia-chip,
-      .nf-ia-tab:focus-visible .nf-ia-chip {
-        transform: translateY(-8px) scale(1.035);
-        box-shadow:
-          0 0 0 1px rgba(2, 6, 23, 0.16),
-          0 12px 25px -9px rgba(16, 185, 129, 0.78),
-          inset 0 1px 0 rgba(255, 255, 255, 0.22);
-      }
-      .nf-ia-tab:focus-visible { outline: none; }
-      .nf-ia-tab:focus-visible .nf-ia-chip {
-        outline: 2px solid #059669;
-        outline-offset: 2px;
-      }
-      .nf-ia-chip.nf-ia-chip-on {
-        border-color: rgba(217, 249, 157, 0.95);
-        box-shadow:
-          0 0 0 2px rgba(16, 185, 129, 0.55),
-          0 0 0 4px rgba(16, 185, 129, 0.13),
-          0 10px 24px -8px rgba(16, 185, 129, 0.72),
-          inset 0 1px 0 rgba(255, 255, 255, 0.22);
-      }
-      .dark .nf-ia-chip {
-        color: #022c22;
-        border-color: rgba(255, 255, 255, 0.82);
-        background:
-          radial-gradient(130% 110% at 20% 0%, rgba(255, 255, 255, 0.82), transparent 46%),
-          linear-gradient(155deg, #ecfccb 0%, #86efac 50%, #34d399 100%);
-        box-shadow:
-          0 0 0 1px rgba(2, 6, 23, 0.45),
-          0 0 24px -4px rgba(110, 231, 183, 0.58),
-          inset 0 1px 0 rgba(255, 255, 255, 0.95);
-      }
-      .dark .nf-ia-chip svg { color: #064e3b; filter: none; }
-      .dark .nf-ia-tab:hover .nf-ia-chip,
-      .dark .nf-ia-tab:focus-visible .nf-ia-chip {
-        box-shadow:
-          0 0 0 1px rgba(2, 6, 23, 0.45),
-          0 0 28px -2px rgba(167, 243, 208, 0.8),
-          inset 0 1px 0 #fff;
-      }
-      .dark .nf-ia-tab:focus-visible .nf-ia-chip { outline-color: #ecfccb; }
-      .dark .nf-ia-chip.nf-ia-chip-on {
-        border-color: #fff;
-        box-shadow:
-          0 0 0 2px rgba(255, 255, 255, 0.88),
-          0 0 0 4px rgba(167, 243, 208, 0.24),
-          0 0 28px -2px rgba(167, 243, 208, 0.85),
-          inset 0 1px 0 #fff;
-      }
 
       /* â”€â”€ Keyframes â”€â”€ */
       @keyframes pop-in {
@@ -952,7 +835,7 @@
       .animate-slide-in-right { animation: slide-in-right 0.4s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
       .animate-slide-in-left  { animation: slide-in-left 0.4s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
       .animate-scale-in  { animation: scale-in 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) backwards; }
-      .animate-pulse-ring { animation: pulse-ring 1.5s ease-out infinite; }
+      .animate-pulse-ring { animation: pulse-ring 1.5s ease-out infinite; } /* dead: sem uso */
 
       /* â”€â”€ Stagger Delays â”€â”€ */
       .delay-1 { animation-delay: 0.05s; }
@@ -1009,19 +892,6 @@
         animation: nf-title-draw 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.08s backwards;
       }
       .nf-app-intro .nf-mobile-nav { animation: nf-mobile-nav-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.16s backwards; }
-
-      /* â”€â”€ Card Hover Effects â”€â”€ */
-      .card-interactive {
-        transition: transform var(--nf-transition-base), box-shadow var(--nf-transition-base), border-color var(--nf-transition-base);
-      }
-      .card-interactive:hover {
-        transform: translateY(-3px);
-        box-shadow: var(--nf-shadow-lg);
-        border-color: var(--nf-green-200);
-      }
-      .dark .card-interactive:hover {
-        border-color: var(--nf-green-800);
-      }
 
       /* â”€â”€ Keyframes â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
       @keyframes pop-in {
@@ -1155,15 +1025,12 @@
         box-shadow: 0 3px 0 rgba(255, 255, 255, .045), 0 18px 38px -26px rgba(0, 0, 0, .85);
       }
       .nf-dash-root .nf-dash-card:hover {
-        transform: translateY(-4px) rotate(-.35deg);
-        box-shadow: 0 5px 0 rgba(6, 78, 59, .07), 0 22px 38px -24px rgba(16, 185, 129, .35);
+        transform: translateY(-2px);
+        box-shadow: var(--nf-shadow-lg);
       }
       .nf-dash-root .nf-dash-card:active {
         transform: translateY(-1px) scale(.988);
         transition-duration: .1s;
-      }
-      .dark .nf-dash-root .nf-dash-card:hover {
-        box-shadow: 0 5px 0 rgba(255, 255, 255, .06), 0 24px 44px -26px rgba(16, 185, 129, .32);
       }
       @media (prefers-reduced-motion: reduce) {
         .nf-app-intro .nf-sidebar,
@@ -1178,184 +1045,6 @@
         .nf-app-intro .nf-draw-btn,
         .nf-app-intro .nf-chip { animation: none !important; }
       }
-
-      /* â”€â”€ IA em destaque (celular e tablet) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-         Contraste invertido em relaÃ§Ã£o ao tema: no claro vira um
-         chip escuro; no escuro, um chip claro. O anel verde marca
-         a pÃ¡gina ativa sem esconder o destaque permanente. */
-      .nf-ia-tab {
-        justify-content: center;
-      }
-      .nf-mobile-nav .nf-ia-tab {
-        padding-top: 0;
-        padding-bottom: 0;
-      }
-      .nf-ia-chip {
-        position: relative;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 2px;
-        width: calc(100% - 4px);
-        min-width: 36px;
-        max-width: 48px;
-        min-height: 45px;
-        padding: 6px 4px 4px;
-        overflow: hidden;
-        border: 1px solid rgba(110, 231, 183, .55);
-        border-radius: 14px;
-        color: #f8fafc;
-        background:
-          radial-gradient(130% 110% at 18% 0%, rgba(163, 230, 53, .24), transparent 47%),
-          linear-gradient(155deg, #0f172a 0%, #052e23 58%, #064e3b 100%);
-        box-shadow:
-          0 0 0 1px rgba(2, 6, 23, .14),
-          0 8px 20px -9px rgba(16, 185, 129, .62),
-          inset 0 1px 0 rgba(255, 255, 255, .18);
-        transform: translateY(-6px);
-        transition: transform .22s cubic-bezier(.34, 1.56, .64, 1),
-                    box-shadow .22s ease, filter .22s ease;
-        line-height: 1;
-      }
-      .nf-ia-chip::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        pointer-events: none;
-        background: linear-gradient(125deg, rgba(255, 255, 255, .18), transparent 38%);
-      }
-      .nf-ia-chip svg {
-        position: relative;
-        z-index: 1;
-        color: #d9f99d;
-        filter: drop-shadow(0 0 5px rgba(190, 242, 100, .5));
-      }
-      .nf-ia-label {
-        position: relative;
-        z-index: 1;
-        font-size: 9px;
-        font-weight: 800;
-        line-height: 1;
-        letter-spacing: .08em;
-      }
-      .nf-ia-tab:hover .nf-ia-chip,
-      .nf-ia-tab:focus-visible .nf-ia-chip {
-        transform: translateY(-8px) scale(1.035);
-        box-shadow:
-          0 0 0 1px rgba(2, 6, 23, .16),
-          0 12px 25px -9px rgba(16, 185, 129, .78),
-          inset 0 1px 0 rgba(255, 255, 255, .22);
-      }
-      .nf-ia-tab:focus-visible { outline: none; }
-      .nf-ia-tab:focus-visible .nf-ia-chip {
-        outline: 2px solid #059669;
-        outline-offset: 2px;
-      }
-      .nf-ia-chip.nf-ia-chip-on {
-        border-color: rgba(217, 249, 157, .95);
-        box-shadow:
-          0 0 0 2px rgba(16, 185, 129, .55),
-          0 0 0 4px rgba(16, 185, 129, .13),
-          0 10px 24px -8px rgba(16, 185, 129, .72),
-          inset 0 1px 0 rgba(255, 255, 255, .22);
-      }
-      .dark .nf-ia-chip {
-        color: #022c22;
-        border-color: rgba(255, 255, 255, .82);
-        background:
-          radial-gradient(130% 110% at 20% 0%, rgba(255, 255, 255, .82), transparent 46%),
-          linear-gradient(155deg, #ecfccb 0%, #86efac 50%, #34d399 100%);
-        box-shadow:
-          0 0 0 1px rgba(2, 6, 23, .45),
-          0 0 24px -4px rgba(110, 231, 183, .58),
-          inset 0 1px 0 rgba(255, 255, 255, .95);
-      }
-      .dark .nf-ia-chip svg {
-        color: #064e3b;
-        filter: none;
-      }
-      .dark .nf-ia-tab:hover .nf-ia-chip,
-      .dark .nf-ia-tab:focus-visible .nf-ia-chip {
-        box-shadow:
-          0 0 0 1px rgba(2, 6, 23, .45),
-          0 0 28px -2px rgba(167, 243, 208, .8),
-          inset 0 1px 0 #fff;
-      }
-      .dark .nf-ia-tab:focus-visible .nf-ia-chip { outline-color: #ecfccb; }
-      .dark .nf-ia-chip.nf-ia-chip-on {
-        border-color: #fff;
-        box-shadow:
-          0 0 0 2px rgba(255, 255, 255, .88),
-          0 0 0 4px rgba(167, 243, 208, .24),
-          0 0 28px -2px rgba(167, 243, 208, .85),
-          inset 0 1px 0 #fff;
-      }
-
-      /* mesma Ãªnfase na barra lateral (tablet em paisagem/retrato) */
-      .nf-sidebar .nf-ia-side {
-        border: 1px solid rgba(110, 231, 183, .42);
-        color: #f8fafc;
-        background:
-          radial-gradient(110% 180% at 0% 0%, rgba(163, 230, 53, .20), transparent 52%),
-          linear-gradient(100deg, #0f172a 0%, #052e23 56%, #065f46 100%);
-        box-shadow:
-          0 0 0 1px rgba(2, 6, 23, .12),
-          0 8px 20px -14px rgba(16, 185, 129, .6),
-          inset 0 1px 0 rgba(255, 255, 255, .14);
-      }
-      .nf-sidebar .nf-ia-side svg {
-        color: #d9f99d;
-        filter: drop-shadow(0 0 5px rgba(190, 242, 100, .42));
-      }
-      .nf-sidebar .nf-ia-side:hover {
-        color: #fff;
-        background:
-          radial-gradient(110% 180% at 0% 0%, rgba(163, 230, 53, .26), transparent 55%),
-          linear-gradient(100deg, #111c33 0%, #06392b 55%, #047857 100%);
-      }
-      .nf-sidebar .nf-ia-side:focus-visible { outline-color: #d9f99d; }
-      .dark .nf-sidebar .nf-ia-side {
-        border-color: rgba(255, 255, 255, .7);
-        color: #022c22;
-        background:
-          radial-gradient(110% 180% at 0% 0%, rgba(255, 255, 255, .8), transparent 45%),
-          linear-gradient(100deg, #ecfccb 0%, #a7f3d0 48%, #6ee7b7 100%);
-        box-shadow:
-          0 0 22px -9px rgba(110, 231, 183, .7),
-          inset 0 1px 0 #fff;
-      }
-      .dark .nf-sidebar .nf-ia-side svg {
-        color: #064e3b;
-        filter: none;
-      }
-      .dark .nf-sidebar .nf-ia-side:hover {
-        color: #022c22;
-        background:
-          radial-gradient(110% 180% at 0% 0%, rgba(255, 255, 255, .9), transparent 48%),
-          linear-gradient(100deg, #f7fee7 0%, #bef264 50%, #6ee7b7 100%);
-      }
-      .dark .nf-sidebar .nf-ia-side:focus-visible { outline-color: #047857; }
-      .nf-sidebar .nf-ia-side.nf-ia-side-on {
-        border-color: rgba(217, 249, 157, .95);
-        box-shadow:
-          0 0 0 2px rgba(16, 185, 129, .5),
-          0 10px 24px -14px rgba(16, 185, 129, .7),
-          inset 0 1px 0 rgba(255, 255, 255, .2);
-      }
-      .dark .nf-sidebar .nf-ia-side.nf-ia-side-on {
-        border-color: #fff;
-        box-shadow:
-          0 0 0 2px rgba(255, 255, 255, .92),
-          0 0 22px -6px rgba(167, 243, 208, .9),
-          inset 0 1px 0 #fff;
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .nf-ia-chip,
-        .nf-ia-tab:hover .nf-ia-chip,
-        .nf-ia-tab:focus-visible .nf-ia-chip { transition: none; }
-      }
-
       /* Indicador "digitandoâ€¦" do chat da IA */
       @keyframes nf-dot {
         0%, 80%, 100% { transform: translateY(0); opacity: .45; }
@@ -2248,5 +1937,14 @@
         });
       }
     </script>
+
+    <!-- Contraste no tema claro: os cinzas 300/400/500 são claros demais
+         sobre o papel (2.96–3.63:1). O :where() mantém a especificidade
+         baixa para os hovers do Tailwind continuarem valendo. -->
+    <style>
+      :where(html:not(.dark)) .text-gray-300 { color: #6b7a70; }
+      :where(html:not(.dark)) .text-gray-400 { color: #5e6e64; }
+      :where(html:not(.dark)) .text-gray-500 { color: #55655b; }
+    </style>
   </body>
 </html>
