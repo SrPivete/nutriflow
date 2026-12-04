@@ -178,7 +178,7 @@
           sky: {
             box: "border-sky-300/70 bg-sky-50/60 dark:border-sky-800/70 dark:bg-sky-900/10",
             ico: "bg-sky-100 dark:bg-sky-900/40",
-            btn: "bg-sky-500 hover:bg-sky-600",
+            btn: "bg-sky-600 hover:bg-sky-700",
           },
         };
         return map[a.tint] || map.emerald;
@@ -187,10 +187,10 @@
       dayLine() {
         const u = this.user;
         if (!u) return "";
-        if (!this.entries.length) return "dia novo, meta fresca — vamos começar? ✨";
+        if (!this.entries.length) return "dia novo, meta fresca — vamos começar?";
         const rest = Math.round(u.calorieGoal - this.totals.kcal);
         if (rest > 50) return rest + " kcal livres até a meta";
-        if (rest >= -5) return "meta de calorias no ponto exato! ✨";
+        if (rest >= -5) return "meta de calorias no ponto exato!";
         return "calorias da meta batidas hoje 🎉";
       },
       cups() {
@@ -311,21 +311,21 @@
     template: `
 <div class="nf-dash-root space-y-6">
   <div>
-    <h2 class="nf-dash-greet text-2xl font-bold md:text-3xl">{{ S.greeting() }}, {{ user.name.split(" ")[0] }}! 👋</h2>
-    <p class="nf-dash-sub mt-1 text-sm text-gray-500 dark:text-gray-400">{{ S.formatDatePT() }} · <span class="font-medium text-gray-600 dark:text-gray-300">{{ dayLine }}</span></p>
+    <h2 class="nf-dash-greet text-2xl font-bold md:text-3xl">{{ S.greeting() }}, {{ user.name.split(" ")[0] }}!</h2>
+    <p class="nf-dash-sub mt-1 text-sm text-gray-600 dark:text-gray-400">{{ S.formatDatePT() }} · <span class="font-medium text-gray-600 dark:text-gray-300">{{ dayLine }}</span></p>
   </div>
 
   <!-- Ação do momento: o que fazer AGORA, com um toque -->
   <div v-if="nextAction" class="nf-dash-item flex items-center gap-3 rounded-2xl border p-3.5 pr-3 animate-fade-up d1" style="--nf-delay:.14s" :class="ctaStyle.box">
     <span class="grid size-10 shrink-0 place-content-center rounded-xl text-xl" :class="ctaStyle.ico">{{ nextAction.emoji }}</span>
     <p class="min-w-0 flex-1 text-sm text-gray-700 dark:text-gray-300">{{ nextAction.text }}</p>
-    <button @click="doAction" class="nf-draw-btn shrink-0 cursor-pointer rounded-xl px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 active:scale-95" style="--nf-delay:.38s" :class="ctaStyle.btn">{{ nextAction.cta }}</button>
+    <button @click="doAction" class="nf-draw-btn shrink-0 cursor-pointer rounded-xl px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:-translate-y-0.5 active:scale-95" style="--nf-delay:.38s" :class="ctaStyle.btn">{{ nextAction.cta }}</button>
   </div>
 
-  <p class="nf-dash-label text-[10px] font-semibold uppercase tracking-widest text-gray-400 dark:text-gray-500" style="--nf-delay:.18s">Progresso de hoje</p>
+  <p class="nf-dash-label text-[10px] font-semibold text-gray-600 dark:text-gray-400" style="--nf-delay:.18s">Progresso de hoje</p>
 
   <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
-    <div @click="toggleChart('kcal')" title="Clique para ver a semana 🔎" class="nf-dash-item nf-dash-card animate-fade-up cursor-pointer rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-emerald-500/10 sm:col-span-2 dark:border-gray-800 dark:bg-gray-900" style="--nf-delay:.22s" :class="S.state.highlightCard === 'kcal' ? 'nf-highlight' : ''">
+    <div @click="toggleChart('kcal')" @keydown.enter.prevent="toggleChart('kcal')" @keydown.space.prevent="toggleChart('kcal')" role="button" tabindex="0" title="Clique para ver a semana" class="nf-dash-item nf-dash-card animate-fade-up cursor-pointer rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-emerald-500/10 sm:col-span-2 dark:border-gray-800 dark:bg-gray-900" style="--nf-delay:.22s" :class="S.state.highlightCard === 'kcal' ? 'nf-highlight' : ''">
       <div class="flex items-center gap-4">
         <div class="relative grid shrink-0 place-items-center">
           <svg width="130" height="130" viewBox="0 0 160 160" class="-rotate-90">
@@ -334,16 +334,16 @@
           </svg>
           <div class="absolute text-center">
             <span class="nf-num block text-2xl tabular-nums">{{ displayKcal }}</span>
-            <span class="text-xs text-gray-500 dark:text-gray-400">de {{ user.calorieGoal }} kcal</span>
+            <span class="text-xs text-gray-600 dark:text-gray-400">de {{ user.calorieGoal }} kcal</span>
           </div>
         </div>
         <div>
           <p class="text-sm font-medium text-gray-600 dark:text-gray-400">🔥 Calorias</p>
-          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+          <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
             {{ totals.kcal > user.calorieGoal ? Math.round(totals.kcal - user.calorieGoal) + " kcal acima" : remaining + " kcal restantes" }}
           </p>
           <p class="mt-3 text-xs font-medium text-emerald-600 dark:text-emerald-400">
-            {{ streak > 0 ? streak + " dia" + (streak > 1 ? "s" : "") + " seguidos 🔥" : "Comece hoje! ✨" }}
+            {{ streak > 0 ? (streak === 1 ? "1 dia seguido" : streak + " dias seguidos") : "Comece hoje!" }}
           </p>
         </div>
         <span class="ml-auto self-start text-gray-300 transition-colors group-hover:text-emerald-400 dark:text-gray-600"><Icon name="bar-chart-3" :size="16"/></span>
@@ -361,15 +361,15 @@
       </div>
     </div>
 
-    <div v-for="(m, idx) in macroCards" :key="m.label" @click="toggleChart(m.id)" :title="'Clique para ver a semana de ' + m.label.toLowerCase() + ' 🔎'" class="nf-dash-item nf-dash-card animate-fade-up cursor-pointer rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg dark:border-gray-800 dark:bg-gray-900" :class="'d' + (idx + 2)" :style="{ '--nf-delay': (0.26 + idx * 0.06) + 's' }">
+    <div v-for="(m, idx) in macroCards" :key="m.label" @click="toggleChart(m.id)" @keydown.enter.prevent="toggleChart(m.id)" @keydown.space.prevent="toggleChart(m.id)" role="button" tabindex="0" :title="'Clique para ver a semana de ' + m.label.toLowerCase()" class="nf-dash-item nf-dash-card flex flex-col justify-center animate-fade-up cursor-pointer rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-lg dark:border-gray-800 dark:bg-gray-900" :class="'d' + (idx + 2)" :style="{ '--nf-delay': (0.26 + idx * 0.06) + 's' }">
       <div class="mb-3 flex items-center justify-between">
         <span class="text-sm font-medium text-gray-600 dark:text-gray-400">{{ m.emoji }} {{ m.label }}</span>
-        <span class="text-xs text-gray-400">{{ Math.round(displayMacros[m.id]) }}/{{ m.goal }}g</span>
+        <span class="text-xs text-gray-600 dark:text-gray-400">{{ Math.round(displayMacros[m.id]) }}/{{ m.goal }}g</span>
       </div>
       <div class="h-2 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
         <div class="h-full rounded-full transition-all duration-500" :class="m.bar" :style="{ width: Math.min(100, m.goal ? (displayMacros[m.id] / m.goal) * 100 : 0) + '%' }"></div>
       </div>
-      <p class="mt-2 text-xs text-gray-500 dark:text-gray-400">{{ Math.max(0, Math.round(m.goal - displayMacros[m.id])) }}g restantes</p>
+      <p class="mt-2 text-xs text-gray-600 dark:text-gray-400">{{ Math.max(0, Math.round(m.goal - displayMacros[m.id])) }}g restantes</p>
       <div v-if="expanded === m.id" @click.stop class="animate-fade-up mt-3 border-t border-gray-100 pt-3 dark:border-gray-800">
         <div class="flex h-16 items-end gap-2">
           <div v-for="(s, i) in series" :key="i" class="flex h-full flex-1 flex-col" :title="s.full + ' · ' + Math.round(s.value) + 'g'">
@@ -384,10 +384,10 @@
     </div>
   </div>
 
-  <div class="nf-dash-item nf-dash-card rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 flex items-center gap-4 p-5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg animate-fade-up d3" style="--nf-delay:.44s">
-    <span class="grid size-12 shrink-0 place-content-center rounded-xl bg-emerald-50 text-2xl transition-transform duration-300 hover:animate-wiggle dark:bg-emerald-900/30">{{ tip.emoji }}</span>
+  <div class="nf-dash-item nf-dash-card rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 flex items-center gap-4 p-5 transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-lg animate-fade-up d3" style="--nf-delay:.44s">
+    <span class="grid size-12 shrink-0 place-content-center rounded-xl bg-emerald-50 text-2xl dark:bg-emerald-900/30">{{ tip.emoji }}</span>
     <div class="min-w-0 flex-1">
-      <p class="text-xs font-semibold uppercase tracking-wide text-emerald-600 dark:text-emerald-400">Dica do dia · {{ tip.tag }}</p>
+      <p class="text-xs font-semibold text-emerald-700 dark:text-emerald-400">Dica do dia · {{ tip.tag }}</p>
       <p :key="tipIdx" class="animate-fade-up text-sm text-gray-700 dark:text-gray-300">{{ tip.text }}</p>
     </div>
     <button @click="nextTip" class="inline-flex h-10 w-10 cursor-pointer items-center justify-center gap-2 rounded-xl text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-100" aria-label="Outra dica" title="Ver outra dica">
@@ -395,13 +395,13 @@
     </button>
   </div>
 
-  <p class="nf-dash-label text-[10px] font-semibold uppercase tracking-widest text-gray-400 dark:text-gray-500" style="--nf-delay:.48s">O seu dia</p>
+  <p class="nf-dash-label text-[10px] font-semibold text-gray-600 dark:text-gray-400" style="--nf-delay:.48s">O seu dia</p>
 
   <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
-    <div class="nf-dash-item nf-dash-card rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 p-6 lg:col-span-2 transition-all duration-300 hover:shadow-lg animate-fade-up d4" style="--nf-delay:.52s">
+    <div class="nf-dash-item nf-dash-card rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 p-6 lg:col-span-2 transition-shadow duration-300 hover:shadow-lg animate-fade-up d4" style="--nf-delay:.52s">
       <div class="mb-5 flex items-center justify-between">
         <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">Refeições de hoje</h3>
-        <button @click="nav('meals')" class="nf-draw-btn inline-flex h-8 cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-50 px-3 text-xs font-medium text-emerald-700 transition-all duration-200 hover:bg-emerald-100 dark:bg-emerald-900/30 dark:text-emerald-300 dark:hover:bg-emerald-900/50" style="--nf-delay:.68s">
+        <button @click="nav('meals')" class="nf-draw-btn inline-flex h-8 cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-50 px-3 text-xs font-medium text-emerald-700 transition-colors duration-200 hover:bg-emerald-100 dark:bg-emerald-900/30 dark:text-emerald-300 dark:hover:bg-emerald-900/50" style="--nf-delay:.68s">
           <Icon name="plus" :size="16"/> Adicionar
         </button>
       </div>
@@ -432,10 +432,10 @@
                   <span class="text-xl">{{ e.emoji }}</span>
                   <div class="min-w-0 flex-1">
                     <p class="truncate text-sm font-medium text-gray-900 dark:text-gray-100">{{ e.name }}</p>
-                    <p class="text-xs text-gray-500 dark:text-gray-400">{{ e.qty }}× porção · {{ e.time }}</p>
+                    <p class="text-xs text-gray-600 dark:text-gray-400">{{ e.qty }}× porção · {{ e.time }}</p>
                   </div>
                   <span class="text-sm font-semibold text-gray-600 dark:text-gray-300">{{ Math.round(e.kcal * e.qty) }}</span>
-                  <button @click="S.removeEntry(e.id)" class="cursor-pointer text-gray-400 transition-colors hover:text-red-500" aria-label="Remover">
+                  <button @click="S.removeEntry(e.id)" class="-m-1 cursor-pointer p-1 text-gray-500 transition-colors hover:text-red-500 dark:text-gray-400" aria-label="Remover refeição">
                     <Icon name="trash-2" :size="16"/>
                   </button>
                 </div>
@@ -446,7 +446,7 @@
       </div>
 
       <div class="mt-6 border-t border-gray-100 pt-4 dark:border-gray-800">
-        <p class="mb-2 text-xs font-medium uppercase tracking-wide text-gray-400">Adicionar rápido agora <span class="normal-case tracking-normal text-gray-300 dark:text-gray-600">· arraste o dedo</span></p>
+        <p class="mb-2 text-xs font-medium text-gray-600 dark:text-gray-400">Adicionar rápido agora <span class="nf-touch-hint normal-case tracking-normal text-gray-600 dark:text-gray-400">· arraste o dedo</span></p>
         <div class="nf-scroll-row -mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-1 md:flex-wrap md:overflow-visible md:snap-none">
           <button v-for="(id, i) in QUICK" :key="id" @click="quickAdd(id)" class="nf-chip flex shrink-0 snap-start cursor-pointer items-center gap-1.5 rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 transition-all hover:border-emerald-400 hover:bg-emerald-50 active:scale-95 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:border-emerald-600 dark:hover:bg-emerald-900/20" :style="{ '--nf-i': i }">
             <span class="text-base">{{ foodOf(id).emoji }}</span> {{ foodOf(id).name }}
@@ -457,7 +457,7 @@
 
     <div class="space-y-6">
       <div class="nf-dash-item nf-dash-card rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg animate-fade-up d5" style="--nf-delay:.58s">
-        <h3 class="mb-3 text-base font-semibold text-gray-900 dark:text-gray-100">⭐ Nota do dia</h3>
+        <h3 class="mb-3 text-base font-semibold text-gray-900 dark:text-gray-100"><Icon name="star" :size="16" class="mr-1.5 inline-block align-middle text-amber-600 dark:text-amber-400"/>Nota do dia</h3>
         <div class="flex items-end gap-2">
           <span class="nf-num text-4xl" :class="score.color">{{ Math.round(displayScore) }}</span>
           <span class="pb-1 text-sm text-gray-400">/100</span>
@@ -473,20 +473,20 @@
 
       <div class="nf-dash-item nf-dash-card rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg animate-fade-up d6" style="--nf-delay:.64s" :class="S.state.highlightCard === 'water' ? 'nf-highlight' : ''">
         <div class="mb-3 flex items-center justify-between">
-          <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">💧 Água</h3>
-          <span class="text-xs text-gray-500 dark:text-gray-400">{{ Math.round(displayWater) }}/{{ user.waterGoal }} copos</span>
+          <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100"><Icon name="droplet" :size="16" class="mr-1.5 inline-block align-middle text-sky-600 dark:text-sky-400"/>Água</h3>
+          <span class="text-xs text-gray-600 dark:text-gray-400">{{ Math.round(displayWater) }}/{{ user.waterGoal }} copos</span>
         </div>
-        <div class="flex flex-wrap gap-1.5">
-          <button v-for="(i, idx) in cups" :key="i" @click="waterClick(i)" class="nf-chip cursor-pointer text-xl transition-transform hover:scale-125 active:scale-150" :style="{ '--nf-i': idx }" :class="i <= waterNow ? 'opacity-100' : 'opacity-25 grayscale'" :aria-label="'Copos: ' + i">💧</button>
+        <div class="grid grid-cols-8 gap-1">
+          <button v-for="(i, idx) in cups" :key="i" @click="waterClick(i)" class="nf-chip cursor-pointer text-xl transition-transform active:scale-150" :style="{ '--nf-i': idx }" :class="i <= waterNow ? 'opacity-100' : 'opacity-25 grayscale'" :aria-label="'Copos: ' + i">💧</button>
         </div>
         <p class="mt-3 text-xs text-gray-400">Toque nos copinhos para marcar seu consumo</p>
       </div>
 
       <div class="nf-dash-item nf-dash-card rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg animate-fade-up d7" style="--nf-delay:.7s">
-        <h3 class="mb-3 text-base font-semibold text-gray-900 dark:text-gray-100">🔥 Ofensiva</h3>
+        <h3 class="mb-3 text-base font-semibold text-gray-900 dark:text-gray-100"><Icon name="flame" :size="16" class="mr-1.5 inline-block align-middle text-amber-600 dark:text-amber-400"/>Ofensiva</h3>
         <div class="flex items-end gap-2">
           <span class="nf-num text-4xl text-gradient">{{ Math.round(displayStreak) }}</span>
-          <span class="pb-1 text-sm text-gray-500 dark:text-gray-400">{{ streak === 1 ? "dia seguido" : "dias seguidos" }} comendo bem</span>
+          <span class="pb-1 text-sm text-gray-600 dark:text-gray-400">{{ streak === 1 ? "dia seguido" : "dias seguidos" }} comendo bem</span>
         </div>
         <div class="mt-4 h-2 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
           <div class="h-full rounded-full bg-emerald-500 transition-all duration-500" :style="{ width: Math.min(100, (displayStreak / Math.max(7, displayStreak)) * 100) + '%' }"></div>
@@ -579,8 +579,8 @@
 <div v-if="view === 'catalog'" class="space-y-6">
   <div class="flex flex-wrap items-end justify-between gap-3">
     <div>
-      <h2 class="text-xl font-bold text-gray-900 dark:text-gray-100">Monte sua refeição 🍽️</h2>
-      <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Use os botões − e + para escolher as porções. Depois revise tudo no carrinho e confirme.</p>
+      <h2 class="text-xl font-bold text-gray-900 dark:text-gray-100"><Icon name="utensils-crossed" :size="20" class="mr-2 inline-block align-middle"/>Monte sua refeição</h2>
+      <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Use os botões − e + para escolher as porções. Depois revise tudo no carrinho e confirme.</p>
     </div>
     <button @click="openCart" class="inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 shadow-sm transition-all hover:border-emerald-400 hover:text-emerald-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200 dark:hover:border-emerald-600 dark:hover:text-emerald-300" aria-label="Abrir carrinho da refeição">
       <Icon name="shopping-cart" :size="16"/>
@@ -590,11 +590,11 @@
   </div>
 
   <div>
-    <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-400">Onde essa refeição vai entrar?</p>
+    <p class="mb-2 text-xs font-semibold text-gray-600 dark:text-gray-400">Onde essa refeição vai entrar?</p>
     <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
       <button v-for="mt in MT" :key="mt" @click="S.state.meal = mt" class="flex cursor-pointer flex-col items-start gap-0.5 rounded-xl border px-3 py-2.5 text-left transition-all" :class="S.state.meal === mt ? 'border-emerald-500 bg-emerald-500 text-white shadow-lg shadow-emerald-500/30 scale-[1.03]' : 'border-gray-200 bg-white text-gray-600 hover:border-emerald-400 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:border-emerald-600'">
         <span class="flex items-center gap-2 text-sm font-semibold"><span class="text-base">{{ ME[mt] }}</span> {{ ML[mt] }}</span>
-        <span class="text-[11px] font-medium" :class="S.state.meal === mt ? 'text-white/80' : 'text-gray-400 dark:text-gray-500'">{{ mealTotal(mt) > 0 ? Math.round(mealTotal(mt)) + ' kcal hoje' : 'Ainda sem registros' }}</span>
+        <span class="text-[11px] font-medium" :class="S.state.meal === mt ? 'text-white/80' : 'text-gray-600 dark:text-gray-400'">{{ mealTotal(mt) > 0 ? Math.round(mealTotal(mt)) + ' kcal hoje' : 'Ainda sem registros' }}</span>
       </button>
     </div>
   </div>
@@ -602,7 +602,7 @@
   <div class="rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 p-4">
     <div class="relative">
       <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"><Icon name="search" :size="16"/></span>
-      <input v-model="S.state.query" placeholder="Buscar alimento… ex.: banana, frango, aveia" class="h-10 w-full rounded-xl border border-gray-200 bg-white pl-9 pr-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-100 dark:placeholder:text-gray-500"/>
+      <input v-model="S.state.query" aria-label="Buscar alimento" placeholder="Buscar alimento… ex.: banana, frango, aveia" class="h-10 w-full rounded-xl border border-gray-200 bg-white pl-9 pr-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-100 dark:placeholder:text-gray-500"/>
     </div>
     <div class="mt-3 flex flex-wrap gap-2">
       <button @click="S.state.cat = 'todos'" class="cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-colors" :class="S.state.cat === 'todos' ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-gray-200 text-gray-600 hover:border-emerald-400 dark:border-gray-800 dark:text-gray-300'">Todos</button>
@@ -643,7 +643,7 @@
       </div>
       <span v-if="entries.length > 0" class="rounded-full bg-gray-100 px-2.5 py-1 text-[11px] font-semibold text-gray-500 dark:bg-gray-800 dark:text-gray-300">{{ Math.round(todayKcal) }} kcal no dia</span>
     </div>
-    <p v-if="entries.length === 0" class="py-4 text-center text-sm text-gray-400">Nada registrado ainda. Escolha os alimentos acima e finalize no carrinho ✨</p>
+    <p v-if="entries.length === 0" class="py-4 text-center text-sm text-gray-400">Nada registrado ainda. Escolha os alimentos acima e finalize no carrinho</p>
     <div v-else class="space-y-4">
       <div v-for="mt in MT" :key="mt">
         <template v-if="byMeal(mt).length > 0">
@@ -685,7 +685,7 @@
     </div>
     <div class="min-w-0 flex-1">
       <p class="text-sm font-semibold text-gray-900 dark:text-gray-100">{{ cartCount }} {{ cartCount === 1 ? 'item' : 'itens' }} no carrinho</p>
-      <p class="truncate text-xs text-gray-500 dark:text-gray-400">{{ Math.round(cartTotals.kcal) }} kcal · {{ ML[S.state.meal] }}</p>
+      <p class="truncate text-xs text-gray-600 dark:text-gray-400">{{ Math.round(cartTotals.kcal) }} kcal · {{ ML[S.state.meal] }}</p>
     </div>
     <button @click="openCart" class="inline-flex h-10 shrink-0 cursor-pointer items-center gap-1 rounded-xl bg-emerald-500 px-3.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-emerald-600">
       Revisar <Icon name="chevron-right" :size="15"/>
@@ -706,14 +706,14 @@
     </div>
     <div>
       <h2 class="text-xl font-bold text-gray-900 dark:text-gray-100">Carrinho da refeição</h2>
-      <p class="mt-0.5 text-sm text-gray-500 dark:text-gray-400">Revise as porções e escolha em qual refeição salvar.</p>
+      <p class="mt-0.5 text-sm text-gray-600 dark:text-gray-400">Revise as porções e escolha em qual refeição salvar.</p>
     </div>
   </div>
 
   <div v-if="cartCount === 0" class="rounded-2xl border border-dashed border-gray-300 bg-white p-10 text-center dark:border-gray-700 dark:bg-gray-900">
     <span class="text-5xl">🛒</span>
     <h3 class="mt-3 text-base font-semibold text-gray-900 dark:text-gray-100">Seu carrinho está vazio</h3>
-    <p class="mx-auto mt-1 max-w-sm text-sm text-gray-500 dark:text-gray-400">Volte aos alimentos e use os botões − e + para montar sua refeição.</p>
+    <p class="mx-auto mt-1 max-w-sm text-sm text-gray-600 dark:text-gray-400">Volte aos alimentos e use os botões − e + para montar sua refeição.</p>
     <button @click="backToCatalog" class="mt-5 inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl bg-emerald-500 px-4 text-sm font-medium text-white shadow-sm transition-all hover:bg-emerald-600">
       <Icon name="plus" :size="16"/> Escolher alimentos
     </button>
@@ -771,19 +771,19 @@
       <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <div class="rounded-xl bg-gray-50 p-2.5 text-center dark:bg-gray-800/60">
           <span class="block text-sm font-bold text-gray-900 dark:text-gray-100">{{ Math.round(cartTotals.kcal) }}</span>
-          <span class="block text-[10px] font-medium uppercase tracking-wide text-gray-400">kcal</span>
+          <span class="block text-[10px] font-medium text-gray-600 dark:text-gray-400">kcal</span>
         </div>
         <div class="rounded-xl bg-sky-50 p-2.5 text-center dark:bg-sky-900/20">
           <span class="block text-sm font-bold text-sky-600 dark:text-sky-400">{{ Math.round(cartTotals.protein) }}g</span>
-          <span class="block text-[10px] font-medium uppercase tracking-wide text-sky-400/80">Proteína</span>
+          <span class="block text-[10px] font-medium text-sky-700 dark:text-sky-400">Proteína</span>
         </div>
         <div class="rounded-xl bg-amber-50 p-2.5 text-center dark:bg-amber-900/20">
           <span class="block text-sm font-bold text-amber-600 dark:text-amber-400">{{ Math.round(cartTotals.carbs) }}g</span>
-          <span class="block text-[10px] font-medium uppercase tracking-wide text-amber-400/80">Carbos</span>
+          <span class="block text-[10px] font-medium text-amber-700 dark:text-amber-400">Carbos</span>
         </div>
         <div class="rounded-xl bg-rose-50 p-2.5 text-center dark:bg-rose-900/20">
           <span class="block text-sm font-bold text-rose-600 dark:text-rose-400">{{ Math.round(cartTotals.fat) }}g</span>
-          <span class="block text-[10px] font-medium uppercase tracking-wide text-rose-400/80">Gordura</span>
+          <span class="block text-[10px] font-medium text-rose-700 dark:text-rose-400">Gordura</span>
         </div>
       </div>
     </div>
@@ -802,7 +802,7 @@
     <span class="animate-pop-in"><Icon name="check" :size="40"/></span>
   </div>
   <h2 class="mt-5 text-2xl font-bold text-gray-900 dark:text-gray-100">Refeição registrada!</h2>
-  <p class="mx-auto mt-2 max-w-md text-sm text-gray-500 dark:text-gray-400">Seu {{ ML[lastSaved.mealType].toLowerCase() }} entrou nos registros de hoje com {{ lastSaved.portions }} {{ lastSaved.portions === 1 ? 'porção' : 'porções' }}. 🎉</p>
+  <p class="mx-auto mt-2 max-w-md text-sm text-gray-600 dark:text-gray-400">Seu {{ ML[lastSaved.mealType].toLowerCase() }} entrou nos registros de hoje com {{ lastSaved.portions }} {{ lastSaved.portions === 1 ? 'porção' : 'porções' }}. 🎉</p>
 
   <div class="mt-6 rounded-2xl border border-gray-200 bg-white p-4 text-left shadow-sm dark:border-gray-800 dark:bg-gray-900">
     <div class="flex items-center justify-between gap-2">
@@ -812,15 +812,15 @@
     <div class="mt-3 grid grid-cols-3 gap-2 text-center">
       <div class="rounded-xl bg-sky-50 p-2 dark:bg-sky-900/20">
         <span class="block text-sm font-bold text-sky-600 dark:text-sky-400">{{ lastSaved.protein }}g</span>
-        <span class="block text-[10px] font-medium uppercase tracking-wide text-sky-400/80">Proteína</span>
+        <span class="block text-[10px] font-medium text-sky-700 dark:text-sky-400">Proteína</span>
       </div>
       <div class="rounded-xl bg-amber-50 p-2 dark:bg-amber-900/20">
         <span class="block text-sm font-bold text-amber-600 dark:text-amber-400">{{ lastSaved.carbs }}g</span>
-        <span class="block text-[10px] font-medium uppercase tracking-wide text-amber-400/80">Carbos</span>
+        <span class="block text-[10px] font-medium text-amber-700 dark:text-amber-400">Carbos</span>
       </div>
       <div class="rounded-xl bg-rose-50 p-2 dark:bg-rose-900/20">
         <span class="block text-sm font-bold text-rose-600 dark:text-rose-400">{{ lastSaved.fat }}g</span>
-        <span class="block text-[10px] font-medium uppercase tracking-wide text-rose-400/80">Gordura</span>
+        <span class="block text-[10px] font-medium text-rose-700 dark:text-rose-400">Gordura</span>
       </div>
     </div>
   </div>
@@ -872,13 +872,13 @@
     template: `
 <div class="space-y-6">
   <div>
-    <h2 class="text-xl font-bold">Receitas saudáveis 👨‍🍳</h2>
-    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Toque para ver ingredientes e preparo — envie à lista de compras ou registre como refeição.</p>
+    <h2 class="text-xl font-bold"><Icon name="chef-hat" :size="20" class="mr-2 inline-block align-middle"/>Receitas saudáveis</h2>
+    <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Toque para ver ingredientes e preparo — envie à lista de compras ou registre como refeição.</p>
   </div>
 
   <div class="flex flex-wrap gap-2">
     <button v-for="t in RT" :key="t" @click="tag = t" class="cursor-pointer rounded-full border px-4 py-1.5 text-sm font-medium capitalize transition-colors" :class="tag === t ? 'border-emerald-500 bg-emerald-500 text-white shadow-md shadow-emerald-500/30' : 'border-gray-200 bg-white text-gray-600 hover:border-emerald-400 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300'">
-      {{ t === "todos" ? "✨ Todos" : t }}
+      {{ t === "todos" ? "Todos" : t }}
     </button>
   </div>
 
@@ -895,16 +895,16 @@
           </div>
         </div>
         <h3 class="font-semibold text-gray-900 dark:text-gray-100">{{ r.name }}</h3>
-        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">🔥 {{ r.kcal }} kcal · 💪 {{ r.protein }}g proteína · 🌾 {{ r.carbs }}g carbs · 🥑 {{ r.fat }}g gordura</p>
+        <p class="mt-1 text-xs text-gray-600 dark:text-gray-400">🔥 {{ r.kcal }} kcal · 💪 {{ r.protein }}g proteína · 🌾 {{ r.carbs }}g carbs · 🥑 {{ r.fat }}g gordura</p>
         <span class="mt-2 inline-block text-xs font-medium text-emerald-600 dark:text-emerald-400">{{ open[r.id] ? "Mostrar menos ▲" : "Ver receita ▼" }}</span>
       </button>
 
       <div v-if="open[r.id]" class="animate-pop-in border-t border-gray-100 px-5 pb-5 pt-4 dark:border-gray-800">
-        <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400">🧺 Ingredientes</p>
+        <p class="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold text-gray-600 dark:text-gray-400"><Icon name="shopping-basket" :size="13"/> Ingredientes</p>
         <ul class="mb-4 space-y-1">
           <li v-for="(i, idx) in r.ingredients" :key="idx" class="text-sm text-gray-700 dark:text-gray-300">{{ i }}</li>
         </ul>
-        <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400">👨‍🍳 Modo de preparo</p>
+        <p class="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold text-gray-600 dark:text-gray-400"><Icon name="chef-hat" :size="13"/> Modo de preparo</p>
         <ol class="mb-5 space-y-2">
           <li v-for="(s, idx) in r.steps" :key="idx" class="flex gap-2.5 text-sm text-gray-700 dark:text-gray-300">
             <span class="grid size-5 shrink-0 place-content-center rounded-full bg-emerald-100 text-[11px] font-bold text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">{{ idx + 1 }}</span>

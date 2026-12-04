@@ -51,16 +51,16 @@
     template: `
 <div class="space-y-6">
   <div>
-    <h2 class="text-xl font-bold">Planejamento da semana 📅</h2>
+    <h2 class="text-xl font-bold"><Icon name="calendar-days" :size="20" class="mr-2 inline-block align-middle"/>Planejamento da semana</h2>
     <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Escolha sugestões saudáveis para cada refeição — ou escreva a sua.</p>
   </div>
 
   <div class="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
-    <div v-for="(d, idx) in days" :key="d.key" class="rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg animate-fade-up" :class="'d' + (idx + 1)">
+    <div v-for="(d, idx) in days" :key="d.key" class="rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 p-5 transition-shadow duration-300 hover:shadow-lg animate-fade-up" :class="'d' + (idx + 1)">
       <div class="mb-4 flex items-center justify-between border-b border-gray-100 pb-3 dark:border-gray-800">
         <div class="flex items-baseline gap-2">
           <span class="text-lg font-bold capitalize">{{ d.weekday }}</span>
-          <span class="text-sm text-gray-400">{{ d.dayNum }} {{ d.month }}</span>
+          <span class="text-sm text-gray-500 dark:text-gray-400">{{ d.dayNum }} {{ d.month }}</span>
         </div>
         <span v-if="d.badge" class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">{{ d.badge }}</span>
       </div>
@@ -68,17 +68,17 @@
       <div class="space-y-4">
         <div v-for="mt in MT" :key="mt">
           <div class="mb-1.5 flex items-center justify-between">
-            <span class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">{{ ME[mt] }} {{ ML[mt] }}</span>
+            <span class="flex items-center gap-1.5 text-xs font-semibold text-gray-500 dark:text-gray-400">{{ ME[mt] }} {{ ML[mt] }}</span>
             <button v-if="editingKey === d.key + ':' + mt" @click="saveEdit(d.key, mt)" class="cursor-pointer text-emerald-600 hover:text-emerald-700 dark:text-emerald-400" aria-label="Salvar">
               <Icon name="check" :size="16"/>
             </button>
-            <button v-else @click="startEdit(d.key + ':' + mt, S.planFor(d.key, mt))" class="cursor-pointer text-gray-400 transition-colors hover:text-emerald-600" aria-label="Editar">
+            <button v-else @click="startEdit(d.key + ':' + mt, S.planFor(d.key, mt))" class="cursor-pointer text-gray-500 dark:text-gray-400 transition-colors hover:text-emerald-600" aria-label="Editar">
               <Icon name="pencil" :size="14"/>
             </button>
           </div>
 
-          <input v-if="editingKey === d.key + ':' + mt" ref="editInput" v-model="draft" @keydown.enter="saveEdit(d.key, mt)" placeholder="Ex.: frango com salada" class="h-10 w-full rounded-xl border border-gray-200 bg-white px-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-100 dark:placeholder:text-gray-500"/>
-          <p v-else class="mb-1.5 truncate text-sm" :class="S.planFor(d.key, mt) ? 'font-medium text-gray-900 dark:text-gray-100' : 'text-gray-400'">{{ S.planFor(d.key, mt) || "— nada planejado —" }}</p>
+          <input v-if="editingKey === d.key + ':' + mt" ref="editInput" v-model="draft" aria-label="Editar item do planejamento" @keydown.enter="saveEdit(d.key, mt)" placeholder="Ex.: frango com salada" class="h-10 w-full rounded-xl border border-gray-200 bg-white px-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-100 dark:placeholder:text-gray-500"/>
+          <p v-else class="mb-1.5 truncate text-sm" :class="S.planFor(d.key, mt) ? 'font-medium text-gray-900 dark:text-gray-100' : 'text-gray-500 dark:text-gray-400'">{{ S.planFor(d.key, mt) || "— nada planejado —" }}</p>
 
           <div class="flex flex-wrap gap-1.5">
             <button v-for="s in SUG[mt]" :key="s" @click="S.plannerSet(d.key, mt, s)" class="cursor-pointer rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors" :class="S.planFor(d.key, mt) === s ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-gray-200 text-gray-600 hover:border-emerald-400 hover:bg-emerald-50 dark:border-gray-800 dark:text-gray-400 dark:hover:bg-emerald-900/20'">{{ s }}</button>
@@ -116,29 +116,29 @@
 <div class="space-y-6">
   <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
     <div>
-      <h2 class="text-xl font-bold">Lista de compras 🛒</h2>
+      <h2 class="text-xl font-bold"><Icon name="shopping-cart" :size="20" class="mr-2 inline-block align-middle"/>Lista de compras</h2>
       <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Tudo que você precisa para a semana saudável</p>
     </div>
-    <button @click="seed" class="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800">
+    <button @click="seed" class="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800">
       <Icon name="shopping-basket" :size="16"/> Preencher básicos
     </button>
   </div>
 
   <div class="rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 flex gap-2 p-3">
-    <input v-model="text" @keydown.enter="submit" placeholder="Ex.: 🍌 Bananas, 🥚 Ovos…" class="h-10 w-full rounded-xl border border-gray-200 bg-white px-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-100 dark:placeholder:text-gray-500"/>
-    <button @click="submit" :disabled="!text.trim()" class="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 text-sm font-medium text-white shadow-sm transition-all hover:bg-emerald-600 disabled:pointer-events-none disabled:opacity-50">
+    <input v-model="text" @keydown.enter="submit" aria-label="Adicionar item à lista de compras" placeholder="Ex.: 🍌 Bananas, 🥚 Ovos…" class="h-10 w-full rounded-xl border border-gray-200 bg-white px-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-100 dark:placeholder:text-gray-500"/>
+    <button @click="submit" :disabled="!text.trim()" class="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 text-sm font-medium text-white shadow-sm transition-colors hover:bg-emerald-600 disabled:pointer-events-none disabled:opacity-50">
       <Icon name="plus" :size="16"/> Adicionar
     </button>
   </div>
 
   <div class="rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 p-6">
-    <h3 class="mb-4 text-lg font-semibold text-gray-900 dark:text-gray-100">Para comprar <span class="text-sm font-normal text-gray-400">({{ pending.length }})</span></h3>
-    <p v-if="pending.length === 0" class="py-4 text-center text-sm text-gray-400">Lista vazia — adicione itens ou use "Preencher básicos" <span class="animate-float inline-block">✨</span></p>
+    <h3 class="mb-4 text-lg font-semibold text-gray-900 dark:text-gray-100">Para comprar <span class="text-sm font-normal text-gray-500 dark:text-gray-400">({{ pending.length }})</span></h3>
+    <p v-if="pending.length === 0" class="py-4 text-center text-sm text-gray-500 dark:text-gray-400">Lista vazia — adicione itens ou use "Preencher básicos"</p>
     <div v-else class="space-y-1.5">
       <div v-for="s in pending" :key="s.id" class="group flex items-center gap-3 rounded-xl bg-gray-50 px-3 py-2.5 transition-all duration-200 hover:translate-x-1 hover:bg-gray-100 dark:bg-gray-800/60 dark:hover:bg-gray-800">
         <button @click="S.shoppingToggle(s.id)" class="grid size-5 cursor-pointer place-content-center rounded-full border-2 border-gray-300 transition-all hover:scale-125 hover:border-emerald-500 hover:bg-emerald-100 dark:border-gray-600" aria-label="Marcar como comprado"></button>
         <span class="flex-1 text-sm font-medium text-gray-900 dark:text-gray-100">{{ s.text }}</span>
-        <button @click="S.shoppingRemove(s.id)" class="cursor-pointer text-gray-400 opacity-0 transition-opacity hover:text-red-500 group-hover:opacity-100" aria-label="Remover">
+        <button @click="S.shoppingRemove(s.id)" class="cursor-pointer text-gray-500 dark:text-gray-400 opacity-40 md:opacity-0 transition-opacity hover:text-red-500 md:group-hover:opacity-100" aria-label="Remover">
           <Icon name="trash-2" :size="16"/>
         </button>
       </div>
@@ -147,7 +147,7 @@
 
   <div v-if="done.length > 0" class="rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 p-6">
     <div class="mb-4 flex items-center justify-between">
-      <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">Comprados <span class="text-sm font-normal text-gray-400">({{ done.length }})</span></h3>
+      <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">Comprados <span class="text-sm font-normal text-gray-500 dark:text-gray-400">({{ done.length }})</span></h3>
       <button @click="S.shoppingClearDone" class="inline-flex h-8 cursor-pointer items-center justify-center gap-2 rounded-xl px-3 text-xs font-medium text-gray-600 transition-all hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-100">Limpar</button>
     </div>
     <div class="space-y-1.5">
@@ -155,8 +155,8 @@
         <button @click="S.shoppingToggle(s.id)" class="grid size-5 cursor-pointer place-content-center rounded-full bg-emerald-500 text-white transition-colors" aria-label="Desmarcar">
           <Icon name="check" :size="12"/>
         </button>
-        <span class="flex-1 text-sm text-gray-400 line-through">{{ s.text }}</span>
-        <button @click="S.shoppingRemove(s.id)" class="cursor-pointer text-gray-400 transition-colors hover:text-red-500" aria-label="Remover">
+        <span class="flex-1 text-sm text-gray-500 dark:text-gray-400 line-through">{{ s.text }}</span>
+        <button @click="S.shoppingRemove(s.id)" class="cursor-pointer -m-1 p-1 text-gray-500 dark:text-gray-400 transition-colors hover:text-red-500" aria-label="Remover">
           <Icon name="trash-2" :size="16"/>
         </button>
       </div>
@@ -237,10 +237,10 @@
       totalK() { return this.pk + this.ck + this.fk; },
       cards() {
         return [
-          { label: "Média diária (7d)", value: String(Math.round(this.avg)), unit: "kcal", emoji: "📊" },
-          { label: "Dias na meta", value: String(this.onGoal), unit: "de 7", emoji: "🎯" },
-          { label: "Ofensiva", value: String(this.streak), unit: this.streak === 1 ? "dia" : "dias", emoji: "🔥" },
-          { label: "Refeições (7d)", value: String(this.meals7), unit: "registradas", emoji: "🍽️" },
+          { label: "Média diária (7d)", value: String(Math.round(this.avg)), unit: "kcal", icon: "bar-chart-3" },
+          { label: "Dias na meta", value: String(this.onGoal), unit: "de 7", icon: "target" },
+          { label: "Ofensiva", value: String(this.streak), unit: this.streak === 1 ? "dia" : "dias", icon: "flame" },
+          { label: "Refeições (7d)", value: String(this.meals7), unit: this.meals7 === 1 ? "registrada" : "registradas", icon: "utensils" },
         ];
       },
     },
@@ -273,15 +273,15 @@
     template: `
 <div class="space-y-6">
   <div>
-    <h2 class="text-xl font-bold">Sua evolução 📈</h2>
+    <h2 class="text-xl font-bold"><Icon name="bar-chart-3" :size="20" class="mr-2 inline-block align-middle"/>Sua evolução</h2>
     <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Como você está indo nos últimos 7 dias</p>
   </div>
 
   <div class="grid grid-cols-2 gap-4 xl:grid-cols-4">
-    <div v-for="(c, idx) in cards" :key="c.label" class="rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg animate-fade-up" :class="'d' + (idx + 1)">
-      <span class="text-2xl transition-transform duration-300 hover:scale-125 hover:animate-wiggle">{{ c.emoji }}</span>
+    <div v-for="(c, idx) in cards" :key="c.label" class="rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 p-5 transition-shadow duration-300 hover:shadow-lg animate-fade-up" :class="'d' + (idx + 1)">
+      <Icon :name="c.icon" :size="20" class="text-emerald-700 dark:text-emerald-400"/>
       <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">{{ c.label }}</p>
-      <p class="nf-num text-2xl text-gray-900 dark:text-gray-100">{{ c.value }} <span class="text-sm font-normal text-gray-400">{{ c.unit }}</span></p>
+      <p class="nf-num text-2xl text-gray-900 dark:text-gray-100">{{ c.value }} <span class="text-sm font-normal text-gray-500 dark:text-gray-400">{{ c.unit }}</span></p>
     </div>
   </div>
 
@@ -289,22 +289,22 @@
     <h3 class="mb-6 text-lg font-semibold text-gray-900 dark:text-gray-100">Calorias por dia</h3>
     <div class="flex h-52 items-end gap-2 sm:gap-3">
       <div v-for="d in days" :key="d.key" class="flex h-full flex-1 flex-col items-center">
-        <span class="mb-1 h-4 text-[10px] font-medium text-gray-400">{{ d.kcal > 0 ? Math.round(d.kcal) : "" }}</span>
         <div class="relative flex h-full w-full items-end">
           <div class="absolute left-0 right-0 z-10 border-t-2 border-dashed border-gray-300 dark:border-gray-600" :style="{ bottom: (user.calorieGoal / max) * 100 + '%' }"></div>
+          <span v-if="d.kcal > 0" class="absolute left-1/2 z-20 -translate-x-1/2 text-[10px] font-medium text-gray-600 dark:text-gray-300" :style="{ bottom: 'calc(' + Math.max(2, (d.kcal / max) * 100) + '% + 4px)' }">{{ Math.round(d.kcal) }}</span>
           <div class="w-full origin-bottom rounded-t-lg transition-all duration-500 animate-grow" :class="d.kcal > user.calorieGoal * 1.1 ? 'bg-gradient-to-t from-amber-400 to-amber-300' : d.kcal > 0 ? 'bg-gradient-to-t from-emerald-600 to-emerald-400' : 'bg-gray-100 dark:bg-gray-800'" :style="{ height: Math.max(2, (d.kcal / max) * 100) + '%' }"></div>
         </div>
-        <span class="mt-2 text-[10px] font-medium" :class="d.isToday ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-400'">{{ d.label }}</span>
+        <span class="mt-2 text-[10px] font-medium" :class="d.isToday ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-500 dark:text-gray-400'">{{ d.label }}</span>
       </div>
     </div>
-    <p class="mt-4 text-xs text-gray-400">A linha tracejada é sua meta diária ({{ user.calorieGoal }} kcal). Barras âmbar indicam dias acima da meta.</p>
+    <p class="mt-4 text-xs text-gray-500 dark:text-gray-400">A linha tracejada é sua meta diária ({{ user.calorieGoal }} kcal). Barras âmbar indicam dias acima da meta.</p>
   </div>
 
   <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
     <div class="rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 p-6">
-      <h3 class="mb-4 text-lg font-semibold text-gray-900 dark:text-gray-100">⚖️ Peso</h3>
+      <h3 class="mb-4 text-lg font-semibold text-gray-900 dark:text-gray-100"><Icon name="scale" :size="18" class="mr-2 inline-block align-middle"/>Peso</h3>
       <div class="flex gap-2">
-        <input v-model="weightInput" @keydown.enter="registerWeight" type="number" step="0.1" min="30" max="400" placeholder="Peso de hoje (kg)" class="h-10 w-full rounded-xl border border-gray-200 bg-white px-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-100 dark:placeholder:text-gray-500"/>
+        <input v-model="weightInput" @keydown.enter="registerWeight" type="number" step="0.1" min="30" max="400" aria-label="Peso de hoje em quilogramas" placeholder="Peso de hoje (kg)" class="h-10 w-full rounded-xl border border-gray-200 bg-white px-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-100 dark:placeholder:text-gray-500"/>
         <button @click="registerWeight" :disabled="!weightInput" class="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 text-sm font-medium text-white shadow-sm transition-all hover:bg-emerald-600 disabled:pointer-events-none disabled:opacity-50">
           <Icon name="scale" :size="16"/> Registrar
         </button>
@@ -312,7 +312,7 @@
 
       <div v-if="currentWeight !== null" class="mt-4">
         <div class="flex items-end gap-3">
-          <span class="nf-num text-3xl text-gray-900 dark:text-gray-100">{{ currentWeight }}<span class="text-base font-normal text-gray-400"> kg</span></span>
+          <span class="nf-num text-3xl text-gray-900 dark:text-gray-100">{{ currentWeight }}<span class="text-base font-normal text-gray-500 dark:text-gray-400"> kg</span></span>
           <span v-if="delta !== null && Math.abs(delta) >= 0.1" class="pb-1 text-sm font-medium" :class="delta < 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'">
             {{ delta < 0 ? "▼" : "▲" }} {{ Math.abs(delta).toFixed(1) }} kg desde o primeiro registro
           </span>
@@ -326,20 +326,20 @@
           </span>
         </div>
       </div>
-      <p v-else class="mt-4 text-sm text-gray-400">Registre seu peso para acompanhar a evolução 📉</p>
+      <p v-else class="mt-4 text-sm text-gray-500 dark:text-gray-400">Registre seu peso para acompanhar a evolução 📉</p>
     </div>
 
     <div class="rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 p-6">
       <div class="mb-4 flex items-center justify-between">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">🏆 Conquistas</h3>
-        <span class="text-sm font-medium text-gray-400">{{ unlockedIds.length }}/{{ ACH.length }}</span>
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100"><Icon name="trophy" :size="18" class="mr-2 inline-block align-middle"/>Conquistas</h3>
+        <span class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ unlockedIds.length }}/{{ ACH.length }}</span>
       </div>
       <div class="grid grid-cols-2 gap-2.5">
-        <div v-for="(a, idx) in ACH" :key="a.id" class="flex items-center gap-2.5 rounded-xl border p-3 transition-all duration-300 animate-fade-up hover:scale-[1.02]" :class="[isUnlocked(a) ? 'border-emerald-200 bg-emerald-50/60 shadow-sm shadow-emerald-500/10 dark:border-emerald-800 dark:bg-emerald-900/20' : 'border-gray-100 opacity-60 dark:border-gray-800', 'd' + (idx + 1)]">
-          <span class="text-2xl transition-transform duration-300" :class="isUnlocked(a) ? 'hover:scale-125' : 'grayscale'">{{ a.emoji }}</span>
+        <div v-for="(a, idx) in ACH" :key="a.id" class="flex items-center gap-2.5 rounded-xl border p-3 transition-colors duration-300 animate-fade-up" :class="[isUnlocked(a) ? 'border-emerald-200 bg-emerald-50/60 shadow-sm shadow-emerald-500/10 dark:border-emerald-800 dark:bg-emerald-900/20' : 'border-gray-100 opacity-60 dark:border-gray-800', 'd' + (idx + 1)]">
+          <span class="text-2xl" :class="!isUnlocked(a) && 'grayscale'">{{ a.emoji }}</span>
           <div class="min-w-0">
             <p class="truncate text-xs font-semibold" :class="isUnlocked(a) ? 'text-emerald-700 dark:text-emerald-300' : 'text-gray-500 dark:text-gray-400'">{{ isUnlocked(a) ? a.title : "🔒 Bloqueada" }}</p>
-            <p class="truncate text-[11px] text-gray-400">{{ a.desc }}</p>
+            <p class="truncate text-[11px] text-gray-500 dark:text-gray-400">{{ a.desc }}</p>
           </div>
         </div>
       </div>
@@ -348,7 +348,7 @@
 
   <div class="rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 p-6">
     <h3 class="mb-4 text-lg font-semibold text-gray-900 dark:text-gray-100">Distribuição de macros (hoje)</h3>
-    <p v-if="totalK === 0" class="py-4 text-center text-sm text-gray-400">Registre refeições hoje para ver a distribuição 🍽️</p>
+    <p v-if="totalK === 0" class="py-4 text-center text-sm text-gray-500 dark:text-gray-400">Registre refeições hoje para ver a distribuição 🍽️</p>
     <template v-else>
       <div class="flex h-4 w-full overflow-hidden rounded-full">
         <div class="bg-sky-500 transition-all duration-500" :style="{ width: (pk / totalK) * 100 + '%' }"></div>
@@ -459,11 +459,11 @@
     template: `
 <div class="mx-auto max-w-2xl space-y-6">
   <div class="rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 p-6">
-    <h3 class="mb-4 text-lg font-semibold text-gray-900 dark:text-gray-100">👤 Seu perfil</h3>
+    <h3 class="mb-4 text-lg font-semibold text-gray-900 dark:text-gray-100"><Icon name="user" :size="18" class="mr-2 inline-block align-middle"/>Seu perfil</h3>
     <div class="space-y-4">
       <div>
         <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Nome</label>
-        <input v-model="name" class="h-10 w-full rounded-xl border border-gray-200 bg-white px-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-100 dark:placeholder:text-gray-500"/>
+        <input v-model="name" aria-label="Nome do perfil" class="h-10 w-full rounded-xl border border-gray-200 bg-white px-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-100 dark:placeholder:text-gray-500"/>
       </div>
       <div>
         <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Avatar</label>
@@ -493,13 +493,13 @@
           <input v-model.number="water" type="number" class="h-10 w-full rounded-xl border border-gray-200 bg-white px-3 text-sm text-gray-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-100"/>
         </div>
       </div>
-      <button @click="saveProfile" class="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 text-sm font-medium text-white shadow-sm transition-all hover:bg-emerald-600">{{ saved ? "✅ Salvo!" : "Salvar alterações" }}</button>
+      <button @click="saveProfile" class="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 text-sm font-medium text-white shadow-sm transition-all hover:bg-emerald-600">{{ saved ? "Salvo!" : "Salvar alterações" }}</button>
     </div>
   </div>
 
   <div class="rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 p-6">
     <div class="mb-4 flex items-center justify-between">
-      <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">🔔 Lembretes</h3>
+      <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100"><Icon name="bell" :size="18" class="mr-2 inline-block align-middle"/>Lembretes</h3>
       <button type="button" @click="S.updateSettings({ notificationsEnabled: !settings.notificationsEnabled })" role="switch" :aria-checked="String(settings.notificationsEnabled)" class="relative h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors" :class="settings.notificationsEnabled ? 'bg-emerald-500' : 'bg-gray-300 dark:bg-gray-700'">
         <span class="absolute left-0.5 top-0.5 size-5 rounded-full bg-white shadow transition-transform" :class="settings.notificationsEnabled && 'translate-x-5'"></span>
       </button>
@@ -507,15 +507,15 @@
     <p class="mb-4 text-sm text-gray-500 dark:text-gray-400">Receba avisos na hora de se alimentar — no computador e no celular.</p>
 
     <p v-if="perm === 'unsupported'" class="rounded-xl bg-amber-50 p-3 text-sm text-amber-700 dark:bg-amber-900/20 dark:text-amber-300">Este navegador não suporta notificações.</p>
-    <button v-else-if="perm !== 'granted'" @click="enableNotifs" class="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-50 px-4 text-sm font-medium text-emerald-700 transition-all hover:bg-emerald-100 dark:bg-emerald-900/30 dark:text-emerald-300 dark:hover:bg-emerald-900/50">🔔 Permitir notificações</button>
-    <p v-else class="mb-4 inline-block rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">✅ Permissão concedida</p>
+    <button v-else-if="perm !== 'granted'" @click="enableNotifs" class="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-50 px-4 text-sm font-medium text-emerald-700 transition-all hover:bg-emerald-100 dark:bg-emerald-900/30 dark:text-emerald-300 dark:hover:bg-emerald-900/50">Permitir notificações</button>
+    <p v-else class="mb-4 inline-block rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">Permissão concedida</p>
 
     <div class="mt-4">
       <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Horários dos lembretes</label>
       <div class="flex flex-wrap gap-2">
         <span v-for="t in settings.reminderTimes" :key="t" class="flex items-center gap-1.5 rounded-full border border-gray-200 px-3 py-1.5 text-sm font-medium dark:border-gray-800">
           ⏰ {{ t }}
-          <button @click="removeTime(t)" class="cursor-pointer text-gray-400 hover:text-red-500" :aria-label="'Remover ' + t">
+          <button @click="removeTime(t)" class="cursor-pointer -m-1 p-1 text-gray-500 dark:text-gray-400 hover:text-red-500" :aria-label="'Remover ' + t">
             <Icon name="x" :size="14"/>
           </button>
         </span>
@@ -528,30 +528,30 @@
   </div>
 
   <div class="rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 p-6">
-    <h3 class="mb-4 text-lg font-semibold text-gray-900 dark:text-gray-100">🎨 Aparência</h3>
+    <h3 class="mb-4 text-lg font-semibold text-gray-900 dark:text-gray-100">Aparência</h3>
     <div class="flex gap-3">
-      <button @click="S.updateSettings({ theme: 'light' })" class="flex flex-1 cursor-pointer flex-col items-center gap-2 rounded-2xl border p-5 transition-all hover:-translate-y-0.5" :class="settings.theme === 'light' ? 'border-emerald-500 bg-emerald-50 shadow-md shadow-emerald-500/20 dark:bg-emerald-900/20' : 'border-gray-200 hover:border-gray-300 dark:border-gray-800'">
-        <Icon name="sun" :size="24" class="text-amber-500 transition-transform hover:scale-125 hover:rotate-45"/>
+      <button @click="S.updateSettings({ theme: 'light' })" class="flex flex-1 cursor-pointer flex-col items-center gap-2 rounded-2xl border p-5 transition-colors" :class="settings.theme === 'light' ? 'border-emerald-500 bg-emerald-50 shadow-md shadow-emerald-500/20 dark:bg-emerald-900/20' : 'border-gray-200 hover:border-gray-300 dark:border-gray-800'">
+        <Icon name="sun" :size="24" class="text-amber-500"/>
         <span class="text-sm font-medium">Claro</span>
       </button>
-      <button @click="S.updateSettings({ theme: 'dark' })" class="flex flex-1 cursor-pointer flex-col items-center gap-2 rounded-2xl border p-5 transition-all hover:-translate-y-0.5" :class="settings.theme === 'dark' ? 'border-emerald-500 bg-emerald-50 shadow-md shadow-emerald-500/20 dark:bg-emerald-900/20' : 'border-gray-200 hover:border-gray-300 dark:border-gray-800'">
-        <Icon name="moon" :size="24" class="text-indigo-500 transition-transform hover:scale-125 hover:-rotate-12"/>
+      <button @click="S.updateSettings({ theme: 'dark' })" class="flex flex-1 cursor-pointer flex-col items-center gap-2 rounded-2xl border p-5 transition-colors" :class="settings.theme === 'dark' ? 'border-emerald-500 bg-emerald-50 shadow-md shadow-emerald-500/20 dark:bg-emerald-900/20' : 'border-gray-200 hover:border-gray-300 dark:border-gray-800'">
+        <Icon name="moon" :size="24" class="text-indigo-500"/>
         <span class="text-sm font-medium">Escuro</span>
       </button>
     </div>
   </div>
 
   <div class="rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 p-6">
-    <h3 class="mb-2 text-lg font-semibold text-gray-900 dark:text-gray-100">📲 Instalar aplicativo</h3>
+    <h3 class="mb-2 text-lg font-semibold text-gray-900 dark:text-gray-100"><Icon name="smartphone" :size="18" class="mr-2 inline-block align-middle"/>Instalar aplicativo</h3>
     <p class="mb-4 text-sm text-gray-500 dark:text-gray-400">{{ installable ? "Instale o NutriFlow como um aplicativo no seu dispositivo." : "No computador: ícone de instalar na barra de endereço. No Android: abra a versão em HTTPS e use o menu ⋮ → \\"Instalar app\\"." }}</p>
-    <p v-if="!secure" class="mb-4 text-xs text-gray-400 dark:text-gray-500">No Android, a instalação exige HTTPS. Abrir pelo IP local em HTTP não habilita o app instalado.</p>
+    <p v-if="!secure" class="mb-4 text-xs text-gray-500 dark:text-gray-400">No Android, a instalação exige HTTPS. Abrir pelo IP local em HTTP não habilita o app instalado.</p>
     <button v-if="installable" @click="install" class="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 text-sm font-medium text-white shadow-sm transition-all hover:bg-emerald-600">
       <Icon name="download" :size="16"/> Instalar agora
     </button>
   </div>
 
   <div class="rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 p-6">
-    <h3 class="mb-4 text-lg font-semibold text-gray-900 dark:text-gray-100">🗄️ Dados</h3>
+    <h3 class="mb-4 text-lg font-semibold text-gray-900 dark:text-gray-100"><Icon name="database" :size="18" class="mr-2 inline-block align-middle"/>Dados</h3>
     <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
       <button @click="downloadBackup" class="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 text-sm font-medium text-white shadow-sm transition-all hover:bg-emerald-600">
         <Icon name="download" :size="16"/> Baixar backup
@@ -565,8 +565,8 @@
         <Icon name="trash-2" :size="16"/> Apagar tudo
       </button>
     </div>
-    <p class="mt-3 text-xs text-gray-400 dark:text-gray-500">Seus dados ficam salvos neste navegador. O backup inclui perfis, refeições, água, peso, planejamento e compras.</p>
-    <p class="mt-1 text-xs text-gray-400 dark:text-gray-500">Guarde o arquivo de backup em um lugar seguro ou leve-o para outro dispositivo.</p>
+    <p class="mt-3 text-xs text-gray-500 dark:text-gray-400">Seus dados ficam salvos neste navegador. O backup inclui perfis, refeições, água, peso, planejamento e compras.</p>
+    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Guarde o arquivo de backup em um lugar seguro ou leve-o para outro dispositivo.</p>
   </div>
 </div>`,
   };
@@ -676,7 +676,7 @@
 
       <div v-if="!creating" class="animate-fade-up rounded-2xl border border-gray-200 bg-white shadow-xl shadow-emerald-500/5 dark:border-gray-800 dark:bg-gray-900 p-6">
         <h2 class="mb-1 text-lg font-semibold">Quem está com fome? 😋</h2>
-        <p class="mb-4 text-xs text-gray-400 dark:text-gray-500">Toque no <span class="font-bold">×</span> de um perfil para apagá-lo.</p>
+        <p class="mb-4 text-xs text-gray-500 dark:text-gray-400">Toque no <span class="font-bold">×</span> de um perfil para apagá-lo.</p>
         <div class="grid grid-cols-2 gap-3">
           <div v-for="u in users" :key="u.id" class="relative">
             <button @click="selectUser(u.id)" class="flex w-full cursor-pointer items-center gap-2.5 rounded-xl border border-gray-200 p-3 pr-8 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-400 hover:bg-emerald-50/50 hover:shadow-md dark:border-gray-800 dark:hover:border-emerald-600 dark:hover:bg-emerald-900/20 sm:gap-3 sm:p-4 sm:pr-10">
@@ -699,7 +699,7 @@
 
         <div>
           <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Como podemos te chamar?</label>
-          <input ref="nameInput" v-model="name" @keydown.enter="create" placeholder="Seu nome" class="h-10 w-full rounded-xl border border-gray-200 bg-white px-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-100 dark:placeholder:text-gray-500"/>
+          <input ref="nameInput" v-model="name" @keydown.enter="create" aria-label="Seu nome" placeholder="Seu nome" class="h-10 w-full rounded-xl border border-gray-200 bg-white px-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-100 dark:placeholder:text-gray-500"/>
         </div>
 
         <div>
@@ -843,7 +843,7 @@
         <div data-nf-brand-target="welcome" class="grid size-11 shrink-0 place-content-center rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-2xl shadow-lg shadow-emerald-500/30">🥗</div>
         <div class="min-w-0 leading-tight">
           <p class="truncate text-sm font-extrabold tracking-tight">NutriFlow</p>
-          <p class="mt-0.5 truncate text-[9px] font-semibold uppercase tracking-[0.18em] text-gray-400 dark:text-gray-500">nutrição leve, todo dia</p>
+          <p class="mt-0.5 truncate text-[9px] font-semibold text-gray-500 dark:text-gray-400">nutrição leve, todo dia</p>
         </div>
       </div>
       <button type="button" @click="finish" class="shrink-0 cursor-pointer rounded-full border border-gray-200/80 bg-white/65 px-3.5 py-2 text-[11px] font-semibold text-gray-500 shadow-sm backdrop-blur transition-colors hover:border-emerald-300 hover:text-emerald-700 dark:border-white/10 dark:bg-white/5 dark:text-gray-400 dark:hover:border-emerald-500/40 dark:hover:text-emerald-300" aria-label="Pular boas-vindas e ir para o app">
@@ -896,7 +896,7 @@
       <section class="min-w-0" aria-labelledby="nf-welcome-features-title">
         <div class="nf-welcome-rise mb-3 flex items-end justify-between gap-3" style="--nf-w-delay:.3s">
           <div>
-            <p class="text-[9px] font-extrabold uppercase tracking-[0.24em] text-gray-400 dark:text-gray-500">dentro do app</p>
+            <p class="text-[9px] font-extrabold uppercase tracking-[0.24em] text-gray-500 dark:text-gray-400">dentro do app</p>
             <h2 id="nf-welcome-features-title" class="mt-1 text-lg font-bold tracking-tight sm:text-xl">O que espera por você</h2>
           </div>
           <span class="hidden shrink-0 rounded-full border border-gray-200/80 bg-white/65 px-3 py-1 text-[10px] font-semibold text-gray-500 shadow-sm backdrop-blur sm:inline-flex dark:border-white/10 dark:bg-white/5 dark:text-gray-400">tudo em um só lugar</span>

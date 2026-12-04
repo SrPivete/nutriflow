@@ -1945,6 +1945,11 @@
       :where(html:not(.dark)) .text-gray-300 { color: #6b7a70; }
       :where(html:not(.dark)) .text-gray-400 { color: #5e6e64; }
       :where(html:not(.dark)) .text-gray-500 { color: #55655b; }
+
+      /* A dica "arraste o dedo" só faz sentido em tela de toque. */
+      @media (hover: hover) and (pointer: fine) {
+        .nf-touch-hint { display: none; }
+      }
     </style>
   </body>
 </html>

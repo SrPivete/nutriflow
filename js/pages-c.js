@@ -171,32 +171,32 @@
       <h2 class="flex flex-wrap items-center gap-2.5 text-2xl font-bold md:text-3xl">
         <span class="grid size-10 place-content-center rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 text-white shadow-lg shadow-emerald-500/30"><Icon name="sparkles" :size="20"/></span>
         Assistente <span class="text-gradient">NutriFlow</span>
-        <span class="rounded-full border border-emerald-200/70 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-700 dark:border-emerald-800/70 dark:bg-emerald-900/30 dark:text-emerald-300">Prévia do conceito</span>
+        <span class="rounded-full border border-emerald-200/70 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:border-emerald-800/70 dark:bg-emerald-900/30 dark:text-emerald-300">Prévia do conceito</span>
       </h2>
       <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">Sua IA de nutrição: analisa fotos, extrai receitas e responde com base no seu dia.</p>
     </div>
-    <button @click="resetChat" class="inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800">
+    <button @click="resetChat" class="inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800">
       <Icon name="refresh-ccw" :size="14"/> Nova conversa
     </button>
   </div>
 
   <!-- Capacidades -->
   <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-    <div class="animate-fade-up d1 flex items-center gap-3 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg dark:border-gray-800 dark:bg-gray-900">
+    <div class="animate-fade-up d1 flex items-center gap-3 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm transition-shadow duration-300 hover:shadow-lg dark:border-gray-800 dark:bg-gray-900">
       <span class="grid size-10 shrink-0 place-content-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400"><Icon name="camera" :size="18"/></span>
       <div class="min-w-0">
         <p class="text-sm font-semibold text-gray-900 dark:text-gray-100">Analisa fotos de pratos</p>
         <p class="text-xs text-gray-500 dark:text-gray-400">kcal e macros estimados na hora</p>
       </div>
     </div>
-    <div class="animate-fade-up d2 flex items-center gap-3 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg dark:border-gray-800 dark:bg-gray-900">
+    <div class="animate-fade-up d2 flex items-center gap-3 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm transition-shadow duration-300 hover:shadow-lg dark:border-gray-800 dark:bg-gray-900">
       <span class="grid size-10 shrink-0 place-content-center rounded-xl bg-sky-50 text-sky-600 dark:bg-sky-900/30 dark:text-sky-400"><Icon name="image" :size="18"/></span>
       <div class="min-w-0">
         <p class="text-sm font-semibold text-gray-900 dark:text-gray-100">Lê receitas de fotos</p>
         <p class="text-xs text-gray-500 dark:text-gray-400">ingredientes viram lista de compras</p>
       </div>
     </div>
-    <div class="animate-fade-up d3 flex items-center gap-3 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg dark:border-gray-800 dark:bg-gray-900">
+    <div class="animate-fade-up d3 flex items-center gap-3 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm transition-shadow duration-300 hover:shadow-lg dark:border-gray-800 dark:bg-gray-900">
       <span class="grid size-10 shrink-0 place-content-center rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400"><Icon name="lightbulb" :size="18"/></span>
       <div class="min-w-0">
         <p class="text-sm font-semibold text-gray-900 dark:text-gray-100">Conversa com contexto</p>
@@ -207,7 +207,7 @@
 
   <!-- Categorias -->
   <div class="animate-fade-up d3 flex flex-wrap gap-2">
-    <button v-for="c in CATS" :key="c.label" @click="pickCat(c)" class="cursor-pointer rounded-full border px-4 py-1.5 text-sm font-medium transition-all" :class="cat === c.label ? 'border-emerald-500 bg-emerald-500 text-white shadow-lg shadow-emerald-500/30' : 'border-gray-200 bg-white text-gray-600 hover:-translate-y-0.5 hover:border-emerald-400 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:border-emerald-600'">
+    <button v-for="c in CATS" :key="c.label" @click="pickCat(c)" class="cursor-pointer rounded-full border px-4 py-1.5 text-sm font-medium transition-colors" :class="cat === c.label ? 'border-emerald-500 bg-emerald-500 text-white shadow-lg shadow-emerald-500/30' : 'border-gray-200 bg-white text-gray-600 hover:border-emerald-400 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:border-emerald-600'">
       {{ c.emoji }} {{ c.label }}
     </button>
   </div>
@@ -216,11 +216,7 @@
     <!-- ═════════ Conversa (demo) ═════════ -->
     <div class="animate-fade-up d4 flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 lg:col-span-2">
       <div class="flex items-center gap-2 border-b border-gray-100 px-4 py-3 dark:border-gray-800 sm:px-5">
-        <span class="relative flex size-2.5">
-          <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60"></span>
-          <span class="relative inline-flex size-2.5 rounded-full bg-emerald-500"></span>
-        </span>
-        <span class="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Conversa de demonstração</span>
+        <span class="text-xs font-semibold text-gray-500 dark:text-gray-400">Conversa de demonstração</span>
       </div>
 
       <div ref="scrollBox" class="flex-1 space-y-4 overflow-y-auto p-4 sm:p-5" style="min-height: 24rem; max-height: 30rem">
@@ -272,10 +268,10 @@
                   </div>
                 </div>
                 <div class="mt-3 flex flex-wrap gap-2">
-                  <button @click="soon('Registrar como refeição')" class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-xl bg-emerald-500 px-3 text-xs font-medium text-white shadow-sm transition-all hover:bg-emerald-600">
+                  <button @click="soon('Registrar como refeição')" class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-xl bg-emerald-500 px-3 text-xs font-medium text-white shadow-sm transition-colors hover:bg-emerald-600">
                     <Icon name="check" :size="13"/> Registrar como refeição
                   </button>
-                  <button @click="soon('Recalcular estimativa')" class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 text-xs font-medium text-gray-700 transition-all hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800">
+                  <button @click="soon('Recalcular estimativa')" class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800">
                     <Icon name="refresh-ccw" :size="13"/> Recalcular
                   </button>
                 </div>
@@ -308,13 +304,13 @@
             <Icon name="x" :size="14"/>
           </button>
         </div>
-        <div class="flex items-end gap-2 rounded-2xl border border-gray-200 bg-white p-2 transition-all focus-within:border-emerald-400 focus-within:ring-2 focus-within:ring-emerald-500/15 dark:border-gray-800 dark:bg-gray-950">
-          <label class="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-gray-200 text-gray-500 transition-all hover:border-emerald-400 hover:text-emerald-600 dark:border-gray-800 dark:text-gray-400 dark:hover:border-emerald-600" title="Enviar foto (abre a câmera ou a galeria)">
+        <div class="flex items-end gap-2 rounded-2xl border border-gray-200 bg-white p-2 transition-[border-color,box-shadow] focus-within:border-emerald-400 focus-within:ring-2 focus-within:ring-emerald-500/15 dark:border-gray-800 dark:bg-gray-950">
+          <label class="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-gray-200 text-gray-500 transition-colors hover:border-emerald-400 hover:text-emerald-600 dark:border-gray-800 dark:text-gray-400 dark:hover:border-emerald-600" title="Enviar foto (abre a câmera ou a galeria)">
             <Icon name="camera" :size="16"/>
             <input type="file" accept="image/*" class="hidden" @change="onFile"/>
           </label>
-          <textarea v-model="input" @keydown.enter.exact.prevent="send" rows="1" placeholder="Escreva ou descreva sua foto… ex.: o que posso jantar hoje?" class="max-h-24 min-h-9 flex-1 resize-none bg-transparent py-2 text-sm text-gray-900 outline-none placeholder:text-gray-400 dark:text-gray-100 dark:placeholder:text-gray-500"></textarea>
-          <button @click="send" :disabled="!canSend" class="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-emerald-500 text-white shadow-sm transition-all hover:bg-emerald-600 disabled:pointer-events-none disabled:opacity-40" aria-label="Enviar">
+          <textarea v-model="input" @keydown.enter.exact.prevent="send" rows="1" aria-label="Mensagem para o assistente" placeholder="Escreva ou descreva sua foto… ex.: o que posso jantar hoje?" class="max-h-24 min-h-9 flex-1 resize-none bg-transparent py-2 text-sm text-gray-900 outline-none placeholder:text-gray-400 dark:text-gray-100 dark:placeholder:text-gray-500"></textarea>
+          <button @click="send" :disabled="!canSend" class="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-emerald-500 text-white shadow-sm transition-colors hover:bg-emerald-600 disabled:pointer-events-none disabled:opacity-40" aria-label="Enviar">
             <Icon name="send" :size="15"/>
           </button>
         </div>
@@ -327,15 +323,15 @@
       <div class="animate-fade-up d5 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
         <div class="mb-3 flex items-center justify-between">
           <h3 class="flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-gray-100"><Icon name="bot" :size="16"/> Modelo de IA</h3>
-          <span class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">$0 · grátis</span>
+          <span class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">$0 · grátis</span>
         </div>
 
         <div class="relative">
-          <button @click="modelOpen = !modelOpen" class="flex w-full cursor-pointer items-center gap-2.5 rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-left transition-all hover:border-emerald-400 dark:border-gray-800 dark:bg-gray-950 dark:hover:border-emerald-600">
+          <button @click="modelOpen = !modelOpen" class="flex w-full cursor-pointer items-center gap-2.5 rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-left transition-colors hover:border-emerald-400 dark:border-gray-800 dark:bg-gray-950 dark:hover:border-emerald-600">
             <span class="grid size-9 shrink-0 place-content-center rounded-lg bg-gradient-to-br from-emerald-400/15 to-teal-500/15 text-base">✨</span>
             <span class="min-w-0 flex-1">
               <span class="block truncate text-sm font-medium text-gray-900 dark:text-gray-100">{{ selectedModel.name }} <template v-if="selectedModel.recommended">⭐</template></span>
-              <span class="block truncate text-[11px] text-gray-400">{{ selectedModel.provider }}<template v-if="selectedModel.vision"> · 📷 vê fotos</template></span>
+              <span class="block truncate text-[11px] text-gray-500 dark:text-gray-400">{{ selectedModel.provider }}<template v-if="selectedModel.vision"> · 📷 vê fotos</template></span>
             </span>
             <span class="shrink-0 text-gray-400 transition-transform duration-200" :class="modelOpen ? 'rotate-180' : ''"><Icon name="chevron-down" :size="16"/></span>
           </button>
@@ -356,20 +352,19 @@
                   <span v-if="m.id === modelId" class="shrink-0 text-emerald-500"><Icon name="check" :size="14"/></span>
                 </button>
               </div>
-              <p class="border-t border-gray-100 px-3 py-2 text-[10px] text-gray-400 dark:border-gray-800">📋 Lista ilustrativa — com a chave conectada, a lista real de modelos grátis é carregada na hora</p>
+              <p class="border-t border-gray-100 px-3 py-2 text-[10px] text-gray-500 dark:text-gray-400 dark:border-gray-800">Lista ilustrativa — com a chave conectada, a lista real de modelos grátis é carregada na hora</p>
             </div>
           </template>
         </div>
 
-        <button @click="soon('Conectar a chave OpenRouter')" class="mt-3 inline-flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-emerald-300 text-xs font-medium text-emerald-700 transition-all hover:bg-emerald-50 dark:border-emerald-800 dark:text-emerald-300 dark:hover:bg-emerald-900/20">
-          🔑 Conectar minha chave (em breve)
+        <button @click="soon('Conectar a chave OpenRouter')" class="mt-3 inline-flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-emerald-300 text-xs font-medium text-emerald-700 transition-all hover:bg-emerald-50 dark:border-emerald-800 dark:text-emerald-300 dark:hover:bg-emerald-900/20">Conectar minha chave (em breve)
         </button>
       </div>
 
       <div class="animate-fade-up d6 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
         <h3 class="mb-3 flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-gray-100"><Icon name="lightbulb" :size="16"/> Sugestões rápidas</h3>
         <div class="space-y-2">
-          <button v-for="s in CATS" :key="s.label" @click="usePrompt(s)" class="flex w-full cursor-pointer items-center gap-2.5 rounded-xl border border-gray-100 bg-gray-50/60 px-3 py-2.5 text-left transition-all hover:-translate-y-0.5 hover:border-emerald-300 hover:bg-emerald-50/60 dark:border-gray-800 dark:bg-gray-800/40 dark:hover:border-emerald-800 dark:hover:bg-emerald-900/20">
+          <button v-for="s in CATS" :key="s.label" @click="usePrompt(s)" class="flex w-full cursor-pointer items-center gap-2.5 rounded-xl border border-gray-100 bg-gray-50/60 px-3 py-2.5 text-left transition-colors hover:border-emerald-300 hover:bg-emerald-50/60 dark:border-gray-800 dark:bg-gray-800/40 dark:hover:border-emerald-800 dark:hover:bg-emerald-900/20">
             <span class="text-lg">{{ s.emoji }}</span>
             <span class="min-w-0 flex-1 truncate text-sm text-gray-700 dark:text-gray-300">{{ s.label }}</span>
             <span class="shrink-0 text-gray-300 dark:text-gray-600"><Icon name="chevron-right" :size="14"/></span>
@@ -378,7 +373,7 @@
       </div>
 
       <div class="animate-fade-up d7 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-        <h3 class="mb-3 flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-gray-100">🛡️ Como vai funcionar</h3>
+        <h3 class="mb-3 flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-gray-100"><Icon name="shield-check" :size="16"/>Como vai funcionar</h3>
         <ul class="space-y-2.5 text-xs leading-relaxed text-gray-500 dark:text-gray-400">
           <li class="flex gap-2"><span>🔑</span><span>Sua chave OpenRouter fica <b class="text-gray-700 dark:text-gray-300">só no seu aparelho</b> (Ajustes) — nunca no código.</span></li>
           <li class="flex gap-2"><span>📷</span><span>Fotos são <b class="text-gray-700 dark:text-gray-300">comprimidas no navegador</b> antes de enviar, economizando sua cota grátis.</span></li>
