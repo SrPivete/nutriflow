@@ -23,3 +23,8 @@ SO4.pdf
 .DS_Store
 Thumbs.db
 *.log
+
+# Auditoria local de design e capturas de tela
+/.unslop-anything/
+/nf-shots/
+/.playwright-mcp/
