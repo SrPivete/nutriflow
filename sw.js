@@ -3,7 +3,7 @@
    Estratégia: REDE PRIMEIRO — edições feitas no Live Server aparecem
    imediatamente ao recarregar; o cache só entra quando você está offline.
    ============================================================ */
-const CACHE = "nutriflow-v26";
+const CACHE = "nutriflow-v28";
 const ASSETS = [
   "./",
   "./index.html",
@@ -28,7 +28,15 @@ const ASSETS = [
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE).then((cache) =>
-      Promise.allSettled(ASSETS.map((a) => cache.add(a)))
+      // "reload" ignora o cache HTTP do navegador: sem isso, uma versão
+      // antiga de um JS pode ser gravada no cache novo e nunca atualizar.
+      Promise.allSettled(
+        ASSETS.map((a) =>
+          fetch(a, { cache: "reload" }).then((res) => {
+            if (res && res.ok) return cache.put(a, res);
+          })
+        )
+      )
     )
   );
   self.skipWaiting();
@@ -51,9 +59,10 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
 
-  // Rede primeiro; cache só se estiver offline.
+  // Rede primeiro; cache só se estiver offline. "no-cache" força
+  // revalidação para o navegador não servir um JS antigo do cache HTTP.
   event.respondWith(
-    fetch(req)
+    fetch(req, { cache: "no-cache" })
       .then((res) => {
         if (res && res.status === 200 && res.type === "basic") {
           const clone = res.clone();
